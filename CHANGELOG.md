@@ -7,6 +7,13 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0-alpha] — 2026-12-14
+
+### Fixed
+
+- Tutorial-Markierung sitzt wieder auf dem Ziel-Button, wenn das Fenster nicht genau 1920×1080 groß ist (Overlay rechnet jetzt in den skalierten Spielrahmen um)
+- Playtest-Checkliste: kaputte Umlaute repariert, Server-/Login-/Cloud-Punkte entfernt (Offline-Stand)
+
 ### Changed
 
 - **Studio-Website aus dem Repo entfernt** — sie hat inzwischen ein eigenes Repository (`site/`, `functions/`, `workers/contact/`, `wrangler.jsonc`, `tools/site-assets`, Wrangler-Dependency und die `*:site`-Scripts sind gone)
@@ -120,3 +127,4 @@ project follows [Semantic Versioning](https://semver.org/).
 - v1 Tauri Save-DB, Rust game loop, htm templates (by design of the rewrite)
 
 [2.0.0]: https://github.com/Trobikus/archiv-des-vergessens-2/releases/tag/v2.0.0
+[0.4.0-alpha]: https://github.com/Trobikus/archiv-des-vergessens-2/releases/tag/v0.4.0-alpha

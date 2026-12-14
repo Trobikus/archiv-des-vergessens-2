@@ -1,8 +1,9 @@
 import type { TutorialStep } from "@adv/content";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 
 import type { GameSession } from "../../services/game-session";
 import { useStore } from "../useStore";
+import { type HighlightRect, toOverlayRect } from "./overlay-rect";
 
 type Props = {
   readonly session: GameSession;
@@ -17,7 +18,10 @@ export function TutorialUI({ session }: Props) {
   const tutorialState = useStore(session.store).tutorial;
   const locale = useStore(session.store).settings.locale;
   const [active, setActive] = useState<ActiveStep | null>(null);
-  const [highlightRect, setHighlightRect] = useState<DOMRect | null>(null);
+  const [highlightRect, setHighlightRect] = useState<HighlightRect | null>(
+    null,
+  );
+  const overlayRef = useRef<HTMLDivElement>(null);
   const t = session.i18n.translate.bind(session.i18n);
 
   useEffect(() => {
@@ -59,7 +63,19 @@ export function TutorialUI({ session }: Props) {
     }
     const update = (): void => {
       const el = document.querySelector(active.step.target as string);
-      setHighlightRect(el?.getBoundingClientRect() ?? null);
+      const overlay = overlayRef.current;
+      if (!el || !overlay) {
+        setHighlightRect(null);
+        return;
+      }
+      setHighlightRect(
+        toOverlayRect(
+          el.getBoundingClientRect(),
+          overlay.getBoundingClientRect(),
+          overlay.offsetWidth,
+          overlay.offsetHeight,
+        ),
+      );
     };
     update();
     const id = setInterval(update, 250);
@@ -78,7 +94,11 @@ export function TutorialUI({ session }: Props) {
   const text = locale === "en" ? step.text_en : step.text;
 
   return (
-    <div class="tutorial-overlay" data-testid="tutorial-overlay">
+    <div
+      ref={overlayRef}
+      class="tutorial-overlay"
+      data-testid="tutorial-overlay"
+    >
       {highlightRect ? (
         <div
           class="tutorial-overlay__highlight"
