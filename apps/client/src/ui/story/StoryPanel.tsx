@@ -1,9 +1,11 @@
-import type { I18nKey } from "@adv/content";
+import { getMapRegionForChapter, type I18nKey } from "@adv/content";
+import { formatAmount } from "@adv/core";
 import { useState } from "preact/hooks";
 
 import type { GameSession } from "../../services/game-session";
 import { FloatingDamageOverlay } from "../combat/FloatingDamageOverlay";
 import { DialogPanel } from "../dialog/DialogPanel";
+import { Meter, PanelHead } from "../kit";
 import { Tip } from "../Tip";
 import { useStore } from "../useStore";
 import { StoryBranchPanel } from "./StoryBranchPanel";
@@ -50,33 +52,39 @@ export function StoryPanel({ session }: Props) {
     );
   }
 
+  const progress = state.hero.prestige.bossProgress;
+  const totalBosses = session.story.getBosses().length;
+  const region = getMapRegionForChapter(chapter);
+  const regionName =
+    state.settings.locale === "en" ? region.nameEn : region.nameDe;
+  const chapters = Array.from({ length: 10 }, (_, index) => index + 1);
+  const currentChapter = current?.chapter ?? 11;
+  const focusBoss = currentInView ? current : null;
+
   return (
-    <section class="panel" data-testid="story-panel">
-      <h2 class="game__heading">{t("hub.story")}</h2>
-      <p class="game__meta">
-        {t("story.chapterProgress")
-          .replace("{chapter}", String(chapter))
-          .replace("{progress}", String(state.hero.prestige.bossProgress))}
-      </p>
-      {current !== null ? (
-        <p class="game__meta" data-testid="next-boss">
-          {t("story.nextFight")
-            .replace("{id}", String(current.id))
-            .replace("{name}", current.name)}
-          {!currentInView
-            ? ` ${t("story.inChapter").replace("{chapter}", String(current.chapter))}`
-            : ""}
-        </p>
-      ) : (
-        <p class="game__meta" data-testid="next-boss">
-          {t("story.allBossesDefeated")}
-        </p>
-      )}
-      <div class="game__actions">
+    <section class="panel chronicle" data-testid="story-panel">
+      <PanelHead
+        title={t("hub.story")}
+        aside={
+          <>
+            <span>
+              {regionName} · {t("map.chapterLabel").replace("{chapter}", String(chapter))}
+            </span>
+            <span>
+              {t("map.journeyProgress")
+                .replace("{done}", String(Math.min(progress, totalBosses)))
+                .replace("{total}", String(totalBosses))}
+            </span>
+          </>
+        }
+      />
+
+      <nav class="chronicle__chapters" aria-label={t("hub.story")}>
         <button
           type="button"
-          class="game__btn"
+          class="game__btn chronicle__arrow"
           data-testid="chapter-prev"
+          aria-label="←"
           disabled={chapter <= 1}
           onClick={() => {
             session.story.selectChapter(chapter - 1);
@@ -84,10 +92,31 @@ export function StoryPanel({ session }: Props) {
         >
           ←
         </button>
+        <ol class="chronicle__chapter-list">
+          {chapters.map((c) => {
+            const stateClass =
+              c < currentChapter ? "is-done" : c === currentChapter ? "is-now" : "is-locked";
+            return (
+              <li key={c}>
+                <button
+                  type="button"
+                  class={`chronicle__chapter ${stateClass}${c === chapter ? " is-selected" : ""}`}
+                  aria-current={c === chapter ? "true" : undefined}
+                  onClick={() => {
+                    session.story.selectChapter(c);
+                  }}
+                >
+                  {String(c)}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
         <button
           type="button"
-          class="game__btn"
+          class="game__btn chronicle__arrow"
           data-testid="chapter-next"
+          aria-label="→"
           disabled={chapter >= 10}
           onClick={() => {
             session.story.selectChapter(chapter + 1);
@@ -95,142 +124,225 @@ export function StoryPanel({ session }: Props) {
         >
           →
         </button>
-        {!currentInView && current !== null ? (
-          <button
-            type="button"
-            class="game__btn"
-            data-testid="chapter-current"
-            onClick={() => {
-              session.story.selectChapter(current.chapter);
-            }}
-          >
-            {t("story.goToFight")}
-          </button>
-        ) : null}
-        <button
-          type="button"
-          class="game__btn game__btn--primary"
-          data-testid="start-fight"
-          disabled={!canStartFight}
-          title={
-            current === null
-              ? t("story.noMoreBosses")
-              : !currentInView
-                ? t("story.nextBossChapter").replace(
-                    "{chapter}",
-                    String(current.chapter),
-                  )
-                : undefined
-          }
-          onClick={() => {
-            session.story.startBossFight();
-          }}
-        >
-          {t("story.startFight")}
-        </button>
-        {state.story.battleInProgress ? (
-          <button
-            type="button"
-            class="game__btn"
-            data-testid="flee-fight"
-            onClick={() => {
-              session.story.fleeBattle();
-            }}
-          >
-            {t("story.flee")}
-          </button>
-        ) : null}
-      </div>
+      </nav>
 
-      {state.hero.prestige.bossProgress >= 1 ? (
-        <DialogPanel session={session} />
-      ) : null}
-
-      <ul class="panel__list" data-testid="boss-list">
-        {bosses.map((boss) => {
-          const defeated = state.hero.prestige.defeatedBosses.includes(boss.id);
-          const isCurrent = current?.id === boss.id;
-          return (
-            <li key={boss.id} class={isCurrent ? "is-current" : undefined}>
-              #{String(boss.id)} {boss.name}
-              {defeated ? " ✓" : ""}
-              {isCurrent ? " ←" : ""}
-            </li>
-          );
-        })}
-      </ul>
-
-      {battle !== null ? (
-        <div class="battle" data-testid="battle-hud">
-          {state.hero.prestige.bossProgress === 0 ? (
-            <p class="game__meta" data-testid="combat-auto-hint">
-              {t("story.combatAutoHint")}
-            </p>
-          ) : null}
-          <FloatingDamageOverlay
-            texts={battle.floatingTexts}
-            disabled={
-              !state.settings.floatingTextEnabled || state.meta.visualDegraded
-            }
-          />
-          <p class="game__meta">
-            {t("story.heroHp")
-              .replace("{hp}", String(battle.heroHp))
-              .replace("{max}", String(battle.heroMaxHp))}{" "}
-            · {battle.boss.name} {String(battle.bossHp)}/
-            {String(battle.bossMaxHp)}
-            {battle.activeEffects.isEnraged ? t("story.enraged") : ""}
-          </p>
-          <div class="hp">
-            <div
-              class="hp__fill hp__fill--hero"
-              style={{
-                width: `${String((battle.heroHp / battle.heroMaxHp) * 100)}%`,
-              }}
-            />
-          </div>
-          <div class="hp">
-            <div
-              class="hp__fill hp__fill--boss"
-              style={{
-                width: `${String((battle.bossHp / battle.bossMaxHp) * 100)}%`,
-              }}
-            />
-          </div>
-          <div class="game__actions">
-            {battle.spells.map((spell) => (
-              <Tip
-                key={spell.id}
-                title={spell.name}
-                text={t(SPELL_TIP_KEY[spell.id])}
-              >
+      <div class="ui-sheet ui-sheet--wide-left chronicle__body">
+        <section class="ui-section">
+          {battle !== null ? (
+            <div class="battle chronicle__battle" data-testid="battle-hud">
+              {progress === 0 ? (
+                <p class="game__meta" data-testid="combat-auto-hint">
+                  {t("story.combatAutoHint")}
+                </p>
+              ) : null}
+              <FloatingDamageOverlay
+                texts={battle.floatingTexts}
+                disabled={
+                  !state.settings.floatingTextEnabled || state.meta.visualDegraded
+                }
+              />
+              <div class="chronicle__duel">
+                <div class="chronicle__fighter">
+                  <span class="ui-tile__label">{state.hero.name}</span>
+                  <span class="chronicle__hp">
+                    {t("story.heroHp")
+                      .replace("{hp}", String(battle.heroHp))
+                      .replace("{max}", String(battle.heroMaxHp))}
+                  </span>
+                  <Meter
+                    tone="hero"
+                    pct={(battle.heroHp / battle.heroMaxHp) * 100}
+                    label={state.hero.name}
+                  />
+                  {battle.activeEffects.shieldAmount > 0 ? (
+                    <span class="chronicle__effect">
+                      🛡 {String(Math.round(battle.activeEffects.shieldAmount))}
+                    </span>
+                  ) : null}
+                </div>
+                <span class="chronicle__vs" aria-hidden="true">
+                  ⚔
+                </span>
+                <div class="chronicle__fighter chronicle__fighter--boss">
+                  <span class="ui-tile__label">
+                    {battle.boss.name}
+                    {battle.activeEffects.isEnraged ? t("story.enraged") : ""}
+                  </span>
+                  <span class="chronicle__hp">
+                    {String(battle.bossHp)}/{String(battle.bossMaxHp)}
+                  </span>
+                  <Meter
+                    tone="boss"
+                    pct={(battle.bossHp / battle.bossMaxHp) * 100}
+                    label={battle.boss.name}
+                  />
+                </div>
+              </div>
+              <div class="chronicle__spells">
+                {battle.spells.map((spell) => (
+                  <Tip
+                    key={spell.id}
+                    title={spell.name}
+                    text={t(SPELL_TIP_KEY[spell.id])}
+                  >
+                    <button
+                      type="button"
+                      class="game__btn chronicle__spell"
+                      data-testid={`spell-${spell.id}`}
+                      disabled={spell.cooldown > 0}
+                      onClick={() => {
+                        session.story.castSpell(spell.id);
+                      }}
+                    >
+                      <span>{spell.name}</span>
+                      {spell.cooldown > 0 ? (
+                        <span class="chronicle__cd">
+                          {String(Math.ceil(spell.cooldown / 1000))}s
+                        </span>
+                      ) : null}
+                    </button>
+                  </Tip>
+                ))}
                 <button
                   type="button"
-                  class="game__btn"
-                  data-testid={`spell-${spell.id}`}
-                  disabled={spell.cooldown > 0}
+                  class="game__btn game__btn--ghost"
+                  data-testid="flee-fight"
                   onClick={() => {
-                    session.story.castSpell(spell.id);
+                    session.story.fleeBattle();
                   }}
                 >
-                  {spell.name}
-                  {spell.cooldown > 0
-                    ? ` (${String(Math.ceil(spell.cooldown / 1000))}s)`
-                    : ""}
+                  {t("story.flee")}
                 </button>
-              </Tip>
-            ))}
-          </div>
-          <ul class="panel__list battle__log" data-testid="combat-log">
-            {battle.combatLog.map((entry, index) => (
-              <li key={`${entry.type}-${String(index)}`}>{entry.text}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      {state.hero.prestige.bossProgress >= 1 ? (
-        <StoryBranchPanel session={session} />
-      ) : null}
+              </div>
+              <ul class="panel__list battle__log chronicle__log" data-testid="combat-log">
+                {battle.combatLog.map((entry, index) => (
+                  <li key={`${entry.type}-${String(index)}`} class={`log--${entry.type}`}>
+                    {entry.text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <div class="chronicle__encounter">
+              {current !== null ? (
+                <p class="chronicle__foe-name" data-testid="next-boss">
+                  {t("story.nextFight")
+                    .replace("{id}", String(current.id))
+                    .replace("{name}", current.name)}
+                  {!currentInView
+                    ? ` ${t("story.inChapter").replace("{chapter}", String(current.chapter))}`
+                    : ""}
+                </p>
+              ) : (
+                <p class="chronicle__foe-name" data-testid="next-boss">
+                  {t("story.allBossesDefeated")}
+                </p>
+              )}
+              {focusBoss !== null ? (
+                <div class="ui-tiles chronicle__foe-stats">
+                  <div class="ui-tile">
+                    <span class="ui-tile__label">{t("hero.hp")}</span>
+                    <span class="ui-tile__value">{formatAmount(focusBoss.hp)}</span>
+                  </div>
+                  <div class="ui-tile">
+                    <span class="ui-tile__label">{t("hero.atk")}</span>
+                    <span class="ui-tile__value">{formatAmount(focusBoss.attack)}</span>
+                  </div>
+                  <div class="ui-tile">
+                    <span class="ui-tile__label">{t("hero.def")}</span>
+                    <span class="ui-tile__value">{formatAmount(focusBoss.defense)}</span>
+                  </div>
+                  <div class="ui-tile">
+                    <span class="ui-tile__label">{t("hero.xp")}</span>
+                    <span class="ui-tile__value">+{formatAmount(focusBoss.reward.exp)}</span>
+                  </div>
+                </div>
+              ) : null}
+              {focusBoss !== null && focusBoss.reward.items.length > 0 ? (
+                <p class="chronicle__loot">
+                  {focusBoss.reward.items.join(" · ")}
+                </p>
+              ) : null}
+              <div class="game__actions">
+                {!currentInView && current !== null ? (
+                  <button
+                    type="button"
+                    class="game__btn"
+                    data-testid="chapter-current"
+                    onClick={() => {
+                      session.story.selectChapter(current.chapter);
+                    }}
+                  >
+                    {t("story.goToFight")}
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  class="game__btn game__btn--primary game__btn--framed chronicle__start"
+                  data-testid="start-fight"
+                  disabled={!canStartFight}
+                  title={
+                    current === null
+                      ? t("story.noMoreBosses")
+                      : !currentInView
+                        ? t("story.nextBossChapter").replace(
+                            "{chapter}",
+                            String(current.chapter),
+                          )
+                        : undefined
+                  }
+                  onClick={() => {
+                    session.story.startBossFight();
+                  }}
+                >
+                  {t("story.startFight")}
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section class="ui-section">
+          <h3 class="ui-section__title">
+            {t("map.chapterLabel").replace("{chapter}", String(chapter))}
+          </h3>
+          <ol class="chronicle__roster" data-testid="boss-list">
+            {bosses.map((boss, index) => {
+              const defeated = state.hero.prestige.defeatedBosses.includes(boss.id);
+              const isCurrent = current?.id === boss.id;
+              const fight = index + 1;
+              return (
+                <li
+                  key={boss.id}
+                  class={
+                    isCurrent
+                      ? "chronicle__boss is-current"
+                      : defeated
+                        ? "chronicle__boss is-defeated"
+                        : "chronicle__boss"
+                  }
+                >
+                  <span class="chronicle__boss-no">#{String(boss.id)}</span>
+                  <span class="chronicle__boss-name">
+                    {boss.name}
+                    {fight === 5 || fight === 10 ? (
+                      <span class="chronicle__boss-tag">
+                        {fight === 10 ? "★★" : "★"}
+                      </span>
+                    ) : null}
+                  </span>
+                  <span class="chronicle__boss-state" aria-hidden="true">
+                    {defeated ? "✓" : isCurrent ? "◆" : ""}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      </div>
+
+      {progress >= 1 ? <DialogPanel session={session} /> : null}
+      {progress >= 1 ? <StoryBranchPanel session={session} /> : null}
     </section>
   );
 }

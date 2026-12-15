@@ -4,6 +4,7 @@ import type { ClanRole } from "@adv/protocol";
 import { useState } from "preact/hooks";
 
 import type { GameSession } from "../../services/game-session";
+import { PanelHead } from "../kit";
 import { Tip, TipBubble } from "../Tip";
 import { useStore } from "../useStore";
 
@@ -45,19 +46,24 @@ export function ClanPanel({ session }: Props) {
 
   return (
     <section class="hub-panel" data-testid="clan-panel">
-      <h2 class="game__heading">{t("hub.clan")}</h2>
-      <p class="game__meta">
-        {t("clan.summary")
-          .replace("{particlesLabel}", t("resource.particles"))
-          .replace("{particles}", formatAmount(state.resources.particles))
-          .replace("{membersLabel}", t("clan.members"))
-          .replace("{count}", String(members.length))}
-      </p>
-
+      <PanelHead
+        title={t("hub.clan")}
+        aside={
+          <>
+            <span>
+              {t("resource.particles")}:{" "}
+              <strong>{formatAmount(state.resources.particles)}</strong>
+            </span>
+            <span>
+              {t("clan.members")}: <strong>{String(members.length)}</strong>
+            </span>
+          </>
+        }
+      />
       <h3 class="panel__sub">{t("clan.members")}</h3>
       <ul class="hub-list">
         {members.length === 0 ? (
-          <li class="game__meta">{t("clan.empty")}</li>
+          <li class="ui-empty">{t("clan.empty")}</li>
         ) : (
           members.map((member) => {
             const onExp =
@@ -140,6 +146,7 @@ export function ClanPanel({ session }: Props) {
             return (
               <li key={role} class="hub-card hub-card--compact tip tip--below">
                 <p class="hub-card__title">{t(ROLE_LABEL_KEY[role])}</p>
+                <p class="game__meta">{t(ROLE_TIP_KEY[role])}</p>
                 <p class="game__meta">
                   {t("clan.costParticles").replace(
                     "{amount}",

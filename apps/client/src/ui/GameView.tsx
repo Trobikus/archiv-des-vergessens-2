@@ -307,8 +307,10 @@ export function GameView({ session }: Props) {
     <main
       class={
         category === "missions" && missionsNav === "map"
-          ? "game game--cinematic game--map-active"
-          : "game game--cinematic"
+          ? "game game--cinematic game--panels-active game--map-active"
+          : category === "archiv"
+            ? "game game--cinematic"
+            : "game game--cinematic game--panels-active"
       }
     >
       <div

@@ -1,4 +1,5 @@
 import type { GameSession } from "../../services/game-session";
+import { Meter } from "../kit";
 import { useStore } from "../useStore";
 
 type Props = {
@@ -54,6 +55,9 @@ export function QuestPanel({ session }: Props) {
             <p class="game__meta">
               {daily.progress}/{daily.target}
             </p>
+            <Meter
+              pct={daily.target > 0 ? (daily.progress / daily.target) * 100 : 0}
+            />
             <button
               type="button"
               class="game__btn"

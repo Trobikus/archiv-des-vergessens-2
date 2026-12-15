@@ -3,7 +3,7 @@ import { CONFIG } from "@adv/sim";
 import { useEffect, useState } from "preact/hooks";
 
 import type { GameSession } from "../../services/game-session";
-import { Tip } from "../Tip";
+import { PanelHead, StatTile } from "../kit";
 import { useStore } from "../useStore";
 
 type Props = {
@@ -11,7 +11,7 @@ type Props = {
 };
 
 export function RelicHuntPanel({ session }: Props) {
-  useStore(session.store);
+  const state = useStore(session.store);
   const [cooldown, setCooldown] = useState(session.relicHunt.getCooldownStatus());
   const [message, setMessage] = useState<string | null>(null);
   const chance = Math.round(session.relicHunt.getSuccessChance() * 100);
@@ -40,38 +40,56 @@ export function RelicHuntPanel({ session }: Props) {
 
   return (
     <section class="phase6-panel" data-testid="relic-hunt-panel">
-      <h2 class="game__heading">{t("hub.relicHunt")}</h2>
-      <p class="game__meta">
-        Kosten: {formatAmount(CONFIG.RELIC_HUNT.COST)}{" "}
-        {t("resource.particles")} ·{" "}
-        <Tip title={t("relicHunt.chance")} text={t("relicHunt.chanceTip")}>
-          {t("relicHunt.chance")} {String(chance)}%
-        </Tip>
-      </p>
-      {cooldown.ready ? (
-        <p class="game__meta" data-testid="relic-hunt-ready">
-          Bereit zur Jagd
-        </p>
-      ) : (
-        <p class="game__meta" data-testid="relic-hunt-cooldown">
-          Cooldown: {formatDuration(cooldown.remaining)}
-        </p>
-      )}
-      {message ? <p class="phase6-panel__message">{message}</p> : null}
-      <div class="game__actions">
-        <button
-          type="button"
-          class="game__btn game__btn--primary"
-          data-testid="relic-hunt-start"
-          disabled={!cooldown.ready}
-          onClick={() => {
-            const result = session.relicHunt.performHunt();
-            setMessage(result.message);
-            setCooldown(session.relicHunt.getCooldownStatus());
-          }}
-        >
-          Jagd starten
-        </button>
+      <PanelHead
+        title={t("hub.relicHunt")}
+        aside={
+          <span>
+            {t("resource.relics")}:{" "}
+            <strong>{formatAmount(state.resources.relics)}</strong>
+          </span>
+        }
+      />
+      <div class="relic-hunt">
+        <div class="ui-tiles">
+          <StatTile
+            label={t("relicHunt.cost")}
+            value={`${formatAmount(CONFIG.RELIC_HUNT.COST)} ${t("resource.particles")}`}
+          />
+          <div class="tip tip--below">
+            <StatTile label={t("relicHunt.chance")} value={`${String(chance)}%`} />
+            <span class="tip__bubble" role="tooltip">
+              {t("relicHunt.chanceTip")}
+            </span>
+          </div>
+        </div>
+        {cooldown.ready ? (
+          <p class="relic-hunt__status is-ready" data-testid="relic-hunt-ready">
+            {t("relicHunt.ready")}
+          </p>
+        ) : (
+          <p class="relic-hunt__status" data-testid="relic-hunt-cooldown">
+            {t("relicHunt.cooldown").replace(
+              "{time}",
+              formatDuration(cooldown.remaining),
+            )}
+          </p>
+        )}
+        {message ? <p class="phase6-panel__message">{message}</p> : null}
+        <div class="game__actions">
+          <button
+            type="button"
+            class="game__btn game__btn--primary game__btn--framed"
+            data-testid="relic-hunt-start"
+            disabled={!cooldown.ready}
+            onClick={() => {
+              const result = session.relicHunt.performHunt();
+              setMessage(result.message);
+              setCooldown(session.relicHunt.getCooldownStatus());
+            }}
+          >
+            {t("relicHunt.start")}
+          </button>
+        </div>
       </div>
     </section>
   );
