@@ -163,16 +163,19 @@ const CATEGORIES: readonly CategoryDef[] = [
 
 /**
  * Hub category → cinematic scene asset.
- * Defaults without dedicated mock art: hero → archiv, social → karte.
+ * Only `archiv` is clean scene art; the other files in `public/scenes/` are
+ * UI mockups with baked-in fake panels, so every hub tab uses the archive
+ * scene until dedicated art exists. The map board keeps `scene-karte.png`
+ * (see MapPanel) for now.
  */
 const SCENE_BY_CATEGORY: Record<CategoryId, SceneId> = {
   archiv: "archiv",
-  workshop: "forschung",
-  collection: "kodex",
-  story: "rituale",
-  missions: "karte",
+  workshop: "archiv",
+  collection: "archiv",
+  story: "archiv",
+  missions: "archiv",
   hero: "archiv",
-  social: "karte",
+  social: "archiv",
 };
 
 const SCENE_FILES: Record<SceneId, string> = {
@@ -1004,7 +1007,7 @@ export function GameView({ session }: Props) {
             }}
           >
             <kbd>R</kbd>
-            <span>{t("common.start")}</span>
+            <span>{t("archiv.gather")}</span>
           </button>
           <button
             type="button"
@@ -1015,7 +1018,7 @@ export function GameView({ session }: Props) {
             }}
           >
             <kbd>F</kbd>
-            <span>{t("hub.fragments")}</span>
+            <span>{t("hub.archive")}</span>
           </button>
         </div>
       </footer>
