@@ -673,3 +673,81 @@
 .hub-list > .ui-empty {
   grid-column: 1 / -1;
 }
+
+/* ============================================================
+   Layout alignment pass — one content column for every hub tab
+   ============================================================ */
+.game--cinematic {
+  --hub-content-w: 1560px;
+}
+
+/* Main tab row: symmetric [Q] … [E] without the extra trailing seal */
+.game--cinematic .game__tabs-seal {
+  display: none;
+}
+
+/* Sub-tab bar hugs its tabs and sits centered under the main tabs */
+.game--cinematic > .game__subtabs {
+  width: auto;
+  max-width: calc(100% - 3rem);
+  align-self: center;
+  justify-content: center;
+  margin: 0.35rem auto 0;
+  padding: 3px;
+}
+
+/* Every panel tab (incl. map) uses the same centered content width */
+.game--cinematic .game__stage--panels:not(.game__stage--map) .game__stage-surface,
+.game--cinematic .game__stage--map .game__stage-surface {
+  width: min(var(--hub-content-w), 100%);
+  margin: 0 auto;
+}
+
+/* Panel heads match the centered ornament headings of the other panels */
+.ui-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  position: relative;
+}
+
+.ui-head .game__heading {
+  grid-column: 2;
+  text-align: center;
+}
+
+.ui-head__aside {
+  grid-column: 3;
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.ui-head::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--color-gold);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Map keeps its own left-aligned detail head */
+.map-detail__head .game__heading {
+  text-align: left;
+}
+
+/* Archiv: right rail hugs its content like the left rail */
+.game--cinematic .game__rail--right .game__rail-panel {
+  flex: 0 0 auto;
+}
+
+/* Tutorial card: centered and above the hotkey footer */
+.tutorial-overlay__card {
+  left: 0;
+  right: 0;
+  bottom: 5.25rem;
+  margin: 0 auto;
+  transform: none;
+}
