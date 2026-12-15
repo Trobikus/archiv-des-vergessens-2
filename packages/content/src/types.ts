@@ -52,17 +52,21 @@ export type StoryFightsIntroFrame = {
   readonly linesEn: readonly string[];
 };
 
+export type MapRegionIcon = "camp" | "cliffs" | "vault" | "shrine" | "mist";
+
 export type MapRegion = {
   readonly id: string;
   readonly nameDe: string;
   readonly nameEn: string;
   readonly blurbDe: string;
   readonly blurbEn: string;
-  /** Hotspot center X as percent of map art width. */
+  /** Node center X as percent of the drawn map board width. */
   readonly xPct: number;
-  /** Hotspot center Y as percent of map art height. */
+  /** Node center Y as percent of the drawn map board height. */
   readonly yPct: number;
-  readonly locked?: boolean;
+  /** Story chapters (inclusive, 1-based) whose fights take place here. */
+  readonly chapters: readonly [number, number];
+  readonly icon: MapRegionIcon;
 };
 
 export type HeroClassId =

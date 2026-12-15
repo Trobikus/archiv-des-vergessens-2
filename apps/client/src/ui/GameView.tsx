@@ -137,7 +137,7 @@ type CategoryId =
   | "social";
 
 /** Scene keys matching `public/scenes/` art (Phase M1). */
-type SceneId = "archiv" | "forschung" | "kodex" | "rituale" | "karte";
+type SceneId = "archiv";
 
 type HeroNavId = HeroSubTab | "skilltree" | "vault";
 type StoryNavId = "fights" | "challenges" | "analytics";
@@ -165,8 +165,8 @@ const CATEGORIES: readonly CategoryDef[] = [
  * Hub category → cinematic scene asset.
  * Only `archiv` is clean scene art; the other files in `public/scenes/` are
  * UI mockups with baked-in fake panels, so every hub tab uses the archive
- * scene until dedicated art exists. The map board keeps `scene-karte.png`
- * (see MapPanel) for now.
+ * scene until dedicated art exists. The map board is drawn in code
+ * (see MapPanel) and uses no scene art.
  */
 const SCENE_BY_CATEGORY: Record<CategoryId, SceneId> = {
   archiv: "archiv",
@@ -180,10 +180,6 @@ const SCENE_BY_CATEGORY: Record<CategoryId, SceneId> = {
 
 const SCENE_FILES: Record<SceneId, string> = {
   archiv: "scenes/game-banner-archiv.png",
-  forschung: "scenes/scene-forschung.png",
-  kodex: "scenes/scene-kodex.png",
-  rituale: "scenes/scene-rituale.png",
-  karte: "scenes/scene-karte.png",
 };
 
 function sceneBackgroundUrl(sceneId: SceneId): string {
@@ -689,7 +685,13 @@ export function GameView({ session }: Props) {
             ) : null}
 
             {category === "missions" && missionsNav === "map" ? (
-              <MapPanel session={session} />
+              <MapPanel
+                session={session}
+                onTravel={() => {
+                  setStoryNav("fights");
+                  setCategory("story");
+                }}
+              />
             ) : null}
             {category === "missions" && missionsNav === "quests" ? (
               <QuestPanel session={session} />

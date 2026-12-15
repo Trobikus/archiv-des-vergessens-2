@@ -35,6 +35,7 @@ export { bootLabel, isLocale } from "./locale";
 export {
   DEFAULT_MAP_REGION_ID,
   getMapRegion,
+  getMapRegionForChapter,
   MAP_REGIONS,
 } from "./map-regions";
 export { DAILY_QUESTS_DATA, MAIN_QUESTS_DATA } from "./quests";
@@ -83,6 +84,7 @@ export type {
   LoreNode,
   MainQuestDefinition,
   MapRegion,
+  MapRegionIcon,
   MasterRecipe,
   NpcDefinition,
   QuestReward,
