@@ -97,14 +97,18 @@ export function createQuestService(
     const state = store.getState();
     const hero = state.hero;
     const res = state.resources;
+    const prog = state.progression;
 
     switch (questId) {
       case "q1":
-        return res.particles >= 50n;
+        return res.totalParticles >= 50n;
       case "q2":
-        return false;
+        return state.clan.members.length >= 1;
       case "q3":
-        return false;
+        return (
+          prog.expeditionsCompleted >= 1 ||
+          Object.values(state.clan.expeditionStatus).some(Boolean)
+        );
       case "q4":
         return hero.prestige.bossProgress >= 1;
       case "q5":
@@ -118,13 +122,13 @@ export function createQuestService(
       case "q9":
         return res.relics >= 20n;
       case "q10":
-        return false;
+        return state.clan.members.length >= 5;
       case "q11":
         return hero.level >= 10;
       case "q12":
         return hasItemAtLevel(state, 2);
       case "q13":
-        return false;
+        return prog.expeditionsCompleted >= 25;
       case "q14":
         return hero.prestige.bossProgress >= 20;
       case "q15":
@@ -138,13 +142,13 @@ export function createQuestService(
       case "q19":
         return hero.prestige.bossProgress >= 25;
       case "q20":
-        return false;
+        return state.clan.members.length >= 10;
       case "q21":
         return state.crafting.level >= 3;
       case "q22":
         return hasHighRarityItem(state);
       case "q23":
-        return false;
+        return prog.expeditionsCompleted >= 50;
       case "q24":
         return res.relics >= 50n;
       case "q25":
@@ -156,7 +160,7 @@ export function createQuestService(
       case "q28":
         return res.totalRelics >= 1000n;
       case "q29":
-        return false;
+        return prog.prestigeCount >= 1;
       case "q30":
         return hero.prestige.bossProgress >= 40;
       case "q31":
@@ -168,7 +172,7 @@ export function createQuestService(
       case "q34":
         return hasItemAtLevel(state, 5);
       case "q35":
-        return false;
+        return prog.expeditionsCompleted >= 100;
       case "q36":
         return talentCount(state) >= 5;
       case "q37":
@@ -176,7 +180,7 @@ export function createQuestService(
       case "q38":
         return res.particles >= 10000n;
       case "q39":
-        return false;
+        return prog.prestigeCount >= 2;
       case "q40":
         return hero.prestige.bossProgress >= 50;
       case "q41":
@@ -188,7 +192,7 @@ export function createQuestService(
       case "q44":
         return talentCount(state) >= 8;
       case "q45":
-        return hero.prestige.bossProgress >= 60;
+        return prog.prestigeCount >= 3 || hero.prestige.bossProgress >= 60;
       default:
         return false;
     }
@@ -231,6 +235,16 @@ export function createQuestService(
     }));
   };
 
+  eventBus.subscribe("expedition:complete", (data) => {
+    const payload = data as { readonly success?: boolean } | undefined;
+    if (payload?.success === true) {
+      incrementDaily("expeditions");
+    }
+    service.checkCurrentQuest();
+  });
+  eventBus.subscribe("clan:memberRecruited", () => {
+    service.checkCurrentQuest();
+  });
   eventBus.subscribe("forge:crafted", () => {
     incrementDaily("craftedItems");
   });

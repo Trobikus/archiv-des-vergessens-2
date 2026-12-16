@@ -1,4 +1,11 @@
 export {
+  ARCHIVE_WEAVINGS,
+  PRESTIGE,
+  weavingCost,
+  type WeavingDefinition,
+  type WeavingId,
+} from "./archive-weaving";
+export {
   BOSS_NAMES,
   CHAPTER_BOSSES,
   generateStoryBosses,

@@ -24,6 +24,9 @@ export type ForgeService = {
   getRecipeCost(recipe: ForgeRecipe): Record<string, number>;
   craft(recipeId: string): ForgeResult;
   upgradeEquipped(slot: keyof GameState["hero"]["equipment"]): ForgeResult;
+  /** Memory-dust cost of the next upgrade, or null when empty / maxed. */
+  getUpgradeCost(slot: keyof GameState["hero"]["equipment"]): number | null;
+  isRecipeLocked(recipe: ForgeRecipe): boolean;
   salvageItem(index: number): ForgeResult;
 };
 
@@ -215,6 +218,29 @@ export function createForgeService(
       return { success: true, message: `${item.name} forged.`, item };
     },
 
+    getUpgradeCost(slot) {
+      const item = store.getState().hero.equipment[slot];
+      if (!item || item.level >= 10) {
+        return null;
+      }
+      const rarityMult =
+        item.rarity === "legendary"
+          ? 5
+          : item.rarity === "epic"
+            ? 3
+            : item.rarity === "rare"
+              ? 2
+              : 1;
+      return item.level * 10 * rarityMult;
+    },
+
+    isRecipeLocked(recipe) {
+      return (
+        recipe.unlockLevel !== undefined &&
+        Number(store.getState().resources.ewigeMneme) < recipe.unlockLevel
+      );
+    },
+
     upgradeEquipped(slot) {
       const item = store.getState().hero.equipment[slot];
       if (!item) {
@@ -224,16 +250,8 @@ export function createForgeService(
         return { success: false, message: "Max level reached." };
       }
 
-      const rarityMult =
-        item.rarity === "legendary"
-          ? 5
-          : item.rarity === "epic"
-            ? 3
-            : item.rarity === "rare"
-              ? 2
-              : 1;
-      const cost = item.level * 10 * rarityMult;
-      if (!resources.removeMemoryDust(cost)) {
+      const cost = this.getUpgradeCost(slot) ?? 0;
+      if (cost <= 0 || !resources.removeMemoryDust(cost)) {
         return { success: false, message: `Need ${String(cost)} memory dust.` };
       }
 

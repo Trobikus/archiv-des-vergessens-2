@@ -139,6 +139,14 @@ export type CodexSave = {
   readonly decryptedLoreIds: readonly string[];
 };
 
+/** Archive progression: woven memories, prestige runs, lore choices, expedition tally. */
+export type ProgressionSave = {
+  readonly weaving: Readonly<Record<string, number>>;
+  readonly prestigeCount: number;
+  readonly loreChoices: Readonly<Record<string, string>>;
+  readonly expeditionsCompleted: number;
+};
+
 export type StoryBranchSave = {
   readonly currentNode: string | null;
   readonly flags: Record<string, boolean | number | string>;
@@ -238,6 +246,7 @@ export type Phase2SavePayload = {
   readonly accountVault: AccountVaultSave;
   readonly tutorial: TutorialSave;
   readonly clan: ClanSave;
+  readonly progression: ProgressionSave;
   readonly meta: {
     readonly lastActiveAt: number;
   };
@@ -522,6 +531,15 @@ export function createDefaultStoryBranchSave(): StoryBranchSave {
     visited: [],
     history: [],
     endingReached: null,
+  };
+}
+
+export function createDefaultProgressionSave(): ProgressionSave {
+  return {
+    weaving: {},
+    prestigeCount: 0,
+    loreChoices: {},
+    expeditionsCompleted: 0,
   };
 }
 
@@ -1242,6 +1260,56 @@ function validateStoryBranch(
   };
 }
 
+function validateProgression(
+  value: unknown,
+): ValidationResult<ProgressionSave> {
+  if (value === undefined) {
+    return { ok: true, value: createDefaultProgressionSave() };
+  }
+  if (!isRecord(value)) {
+    return { ok: false, error: "progression must be an object" };
+  }
+  const weavingRaw = value["weaving"];
+  if (!isRecord(weavingRaw)) {
+    return { ok: false, error: "progression.weaving must be an object" };
+  }
+  const weaving: Record<string, number> = {};
+  for (const [key, level] of Object.entries(weavingRaw)) {
+    if (!isFiniteNumber(level) || level < 0) {
+      return { ok: false, error: `progression.weaving.${key} invalid` };
+    }
+    weaving[key] = Math.floor(level);
+  }
+  const prestigeCount = value["prestigeCount"];
+  if (!isFiniteNumber(prestigeCount) || prestigeCount < 0) {
+    return { ok: false, error: "progression.prestigeCount invalid" };
+  }
+  const choicesRaw = value["loreChoices"];
+  if (!isRecord(choicesRaw)) {
+    return { ok: false, error: "progression.loreChoices must be an object" };
+  }
+  const loreChoices: Record<string, string> = {};
+  for (const [key, choice] of Object.entries(choicesRaw)) {
+    if (typeof choice !== "string") {
+      return { ok: false, error: `progression.loreChoices.${key} invalid` };
+    }
+    loreChoices[key] = choice;
+  }
+  const expeditionsCompleted = value["expeditionsCompleted"];
+  if (!isFiniteNumber(expeditionsCompleted) || expeditionsCompleted < 0) {
+    return { ok: false, error: "progression.expeditionsCompleted invalid" };
+  }
+  return {
+    ok: true,
+    value: {
+      weaving,
+      prestigeCount: Math.floor(prestigeCount),
+      loreChoices,
+      expeditionsCompleted: Math.floor(expeditionsCompleted),
+    },
+  };
+}
+
 function validateRelicHunt(value: unknown): ValidationResult<RelicHuntSave> {
   if (value === undefined) {
     return { ok: true, value: createDefaultRelicHuntSave() };
@@ -1587,6 +1655,10 @@ export function validatePhase2SavePayload(
   if (!clan.ok) {
     return clan;
   }
+  const progression = validateProgression(value["progression"]);
+  if (!progression.ok) {
+    return progression;
+  }
 
   const meta = value["meta"];
   if (!isRecord(meta)) {
@@ -1634,6 +1706,7 @@ export function validatePhase2SavePayload(
       accountVault: accountVault.value,
       tutorial: tutorial.value,
       clan: clan.value,
+      progression: progression.value,
       meta: {
         lastActiveAt,
       },

@@ -1,6 +1,7 @@
 import type { Store } from "@adv/core";
 import { CONFIG, calculateOfflineProgress, calculateYieldPerSecond } from "@adv/sim";
 
+import { computeBonuses } from "./bonuses";
 import type { GameState, OfflineReport } from "../state/game-state";
 import type { ResourceService } from "./resource-service";
 
@@ -30,6 +31,7 @@ function estimateClanOffline(
     let rate = member.baseCollectRate * Math.pow(1.05, member.level - 1);
     rate *= 1 + prestigeBonus / 100;
     rate *= 1 + libraryBonus;
+    rate *= computeBonuses(state).clanMult;
     const cycles = (rate * elapsedMs) / CONFIG.CLAN.TICK_RATE_MS;
     if (cycles <= 0) {
       continue;
@@ -71,7 +73,7 @@ export function createOfflineProgressService(
         gen.level,
         gen.upgrades.focusBonus,
         prestigeMult,
-      );
+      ) * computeBonuses(state).mnemeMult;
 
       const progress = calculateOfflineProgress(
         state.meta.lastActiveAt,

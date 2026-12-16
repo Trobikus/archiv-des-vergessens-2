@@ -19,7 +19,7 @@ const UPGRADE_CONFIGS: Record<UpgradeId, UpgradeConfig> = {
   gather_boost: {
     id: "gather_boost",
     name: "Mneme-Fokus",
-    desc: "+10% click yield per level",
+    desc: "+10 % Partikel pro Klick je Stufe",
     baseCost: { particles: 1000 },
     costMult: 1.5,
     maxLevel: 999,
@@ -28,7 +28,7 @@ const UPGRADE_CONFIGS: Record<UpgradeId, UpgradeConfig> = {
   clan_boost: {
     id: "clan_boost",
     name: "Synergie des Bundes",
-    desc: "+5% clan production per level",
+    desc: "+5 % Clan-Ertrag je Stufe",
     baseCost: { particles: 5000, relics: 50 },
     costMult: 1.6,
     maxLevel: 999,
@@ -37,7 +37,7 @@ const UPGRADE_CONFIGS: Record<UpgradeId, UpgradeConfig> = {
   forge_discount: {
     id: "forge_discount",
     name: "Geheimnisse der Schmiede",
-    desc: "-1% forge cost per level (max -50%)",
+    desc: "−1 % Schmiedekosten je Stufe (max. −50 %)",
     baseCost: { particles: 10000, artifacts: 10 },
     costMult: 1.8,
     maxLevel: 50,

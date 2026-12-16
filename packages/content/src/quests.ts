@@ -4,8 +4,8 @@ import type { DailyQuestDefinition, MainQuestDefinition } from "./types";
 export const MAIN_QUESTS_DATA = [
   {
     id: "q1",
-    text: "Klicke auf \"Sammeln\" bis du 50 Partikel hast",
-    text_en: "Click \"Gather\" until you have 50 particles",
+    text: "Sammle insgesamt 50 Partikel (Archiv → Sammeln)",
+    text_en: "Gather 50 particles in total (Archive → Gather)",
     target: 50,
     rewardText: "15 Partikel",
     rewardText_en: "15 Particles",
@@ -15,8 +15,8 @@ export const MAIN_QUESTS_DATA = [
   },
   {
     id: "q2",
-    text: "Rekrutiere deinen ersten Mneme-Sammler (kostet 10)",
-    text_en: "Recruit your first Mneme Collector (costs 10)",
+    text: "Rekrutiere dein erstes Clan-Mitglied (Clan)",
+    text_en: "Recruit your first clan member (Clan)",
     target: 1,
     rewardText: "20 Partikel",
     rewardText_en: "20 Particles",
@@ -26,8 +26,8 @@ export const MAIN_QUESTS_DATA = [
   },
   {
     id: "q3",
-    text: "Sende ein Mitglied auf Expedition (Klick auf Tabelle)",
-    text_en: "Send a member on an expedition (click Table)",
+    text: "Schicke ein Mitglied auf Expedition (Clan → Mitglied wählen)",
+    text_en: "Send a member on an expedition (Clan → select a member)",
     target: 1,
     rewardText: "5 Relikte",
     rewardText_en: "5 Relics",

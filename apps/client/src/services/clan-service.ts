@@ -2,6 +2,7 @@ import type { EventBus, Store } from "@adv/core";
 import { calculateBuildingCost, CONFIG } from "@adv/sim";
 import type { ClanMemberSave, ClanRole, ItemSave } from "@adv/protocol";
 
+import { computeBonuses } from "./bonuses";
 import type { GameState } from "../state/game-state";
 import type { LibraryService } from "./library-service";
 import type { ResourceService } from "./resource-service";
@@ -275,6 +276,16 @@ export function createClanService(
       };
     });
 
+    if (success) {
+      store.setState((prev) => ({
+        ...prev,
+        progression: {
+          ...prev.progression,
+          expeditionsCompleted: prev.progression.expeditionsCompleted + 1,
+        },
+      }));
+    }
+
     eventBus.publish("expedition:complete", { memberId, success, reward });
   };
 
@@ -381,6 +392,10 @@ export function createClanService(
       if (readActivePact(state.hero) === "solitary_wanderer") {
         duration = Math.floor(duration * 1.5);
       }
+      duration = Math.max(
+        1,
+        Math.floor(duration / computeBonuses(state).expeditionSpeedMult),
+      );
       const successChance = calculateSuccessChance(member);
       activeExpeditions.set(memberId, {
         remainingTime: duration * 1000,
@@ -607,6 +622,7 @@ export function createClanService(
 
       const prestigeBonus = Number(store.getState().resources.ewigeMneme) * 2;
       const libraryBonus = library.getBonus("clan_boost");
+      const clanMult = computeBonuses(store.getState()).clanMult;
 
       let particlesToCreate = 0;
       let relicsToCreate = 0;
@@ -625,6 +641,7 @@ export function createClanService(
           let rate = member.baseCollectRate * Math.pow(1.05, member.level - 1);
           rate *= 1 + prestigeBonus / 100;
           rate *= 1 + libraryBonus;
+          rate *= clanMult;
 
           const increment =
             (rate * delta) / CONFIG.CLAN.TICK_RATE_MS * 100;

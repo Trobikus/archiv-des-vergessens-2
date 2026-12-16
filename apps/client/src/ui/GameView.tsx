@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from "preact/hooks";
 import { nextGedankenArchivCost } from "../services/idle-service";
 import type { GameSession } from "../services/game-session";
 import { AchievementPanel } from "./achievement/AchievementPanel";
+import { ArchiveProgressionSections } from "./archive/ArchiveProgressionSections";
 import { ChallengePanel } from "./challenge/ChallengePanel";
 import { ClanPanel } from "./clan/ClanPanel";
 import { CombatAnalyticsPanel } from "./combat/CombatAnalyticsPanel";
@@ -1044,6 +1045,8 @@ export function GameView({ session }: Props) {
                   </div>
                 </div>
 
+                <ArchiveProgressionSections session={session} state={state} />
+
                 <div class="game__rail-section">
                   <h3 class="game__status-card__title shell-heading">
                     {t("archiv.saveStatus")}
@@ -1053,7 +1056,9 @@ export function GameView({ session }: Props) {
                       ? t("archiv.saveNever")
                       : t("archiv.saveAt").replace(
                           "{time}",
-                          new Date(state.meta.lastSavedAt).toLocaleTimeString(),
+                          new Date(state.meta.lastSavedAt).toLocaleTimeString(
+                            state.settings.locale === "en" ? "en-GB" : "de-DE",
+                          ),
                         )}
                   </p>
                   <div class="game__actions">

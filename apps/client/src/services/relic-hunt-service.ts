@@ -1,6 +1,7 @@
 import { createRng, type EventBus, type Store } from "@adv/core";
 import { CONFIG } from "@adv/sim";
 
+import { computeBonuses } from "./bonuses";
 import type { GameState } from "../state/game-state";
 import type { HeroService } from "./hero-service";
 import type { ResourceService } from "./resource-service";
@@ -89,7 +90,10 @@ export function createRelicHuntService(
         if (activePact === "ruthless_greed") {
           relics = Math.floor(relics * 1.5);
         }
-        const finalRelics = Math.max(1, relics);
+        const finalRelics = Math.max(
+          1,
+          Math.floor(relics * computeBonuses(store.getState()).relicMult),
+        );
         resources.addRelics(finalRelics);
         const exp = 5 + Math.floor(nextRandom() * 5);
         heroService.addExperience(exp);

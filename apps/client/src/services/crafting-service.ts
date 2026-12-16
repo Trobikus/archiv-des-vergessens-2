@@ -1,4 +1,5 @@
 import { MASTER_RECIPES, type MasterRecipe } from "@adv/content";
+import { computeBonuses } from "./bonuses";
 import type { EventBus, Store } from "@adv/core";
 import { createRng } from "@adv/core";
 
@@ -103,6 +104,7 @@ export function createCraftingService(
     if (rng.next() * 100 < critChance) {
       quality *= 1.5;
     }
+    quality *= computeBonuses(store.getState()).forgeQualityMult;
     return Math.min(100, Math.max(0, Math.floor(quality)));
   };
 

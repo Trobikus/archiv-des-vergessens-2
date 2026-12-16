@@ -8,6 +8,7 @@ import {
   createDefaultForgeSave,
   createDefaultHeroSave,
   createDefaultLibrarySave,
+  createDefaultProgressionSave,
   createDefaultQuestsSave,
   createDefaultRelicHuntSave,
   createDefaultSettingsSave,
@@ -27,6 +28,7 @@ import {
   type ItemSave,
   type LibrarySave,
   type Phase2SavePayload,
+  type ProgressionSave,
   type QuestsSave,
   type RelicHuntSave,
   type SettingsSave,
@@ -94,6 +96,7 @@ export type AccountVaultState = {
 };
 export type TutorialState = TutorialSave;
 export type ClanState = ClanSave;
+export type ProgressionState = ProgressionSave;
 
 export type CombatLogEntry = {
   readonly text: string;
@@ -156,6 +159,7 @@ export type GameState = {
   readonly accountVault: AccountVaultState;
   readonly tutorial: TutorialState;
   readonly clan: ClanState;
+  readonly progression: ProgressionState;
   readonly meta: {
     readonly lastActiveAt: number;
     readonly lastSavedAt: number | null;
@@ -233,6 +237,7 @@ export function createInitialGameState(now = Date.now()): GameState {
     accountVault: accountVaultFromSave(createDefaultAccountVaultSave()),
     tutorial: createDefaultTutorialSave(),
     clan: createDefaultClanSave(),
+    progression: createDefaultProgressionSave(),
     meta: {
       lastActiveAt: now,
       lastSavedAt: null,
@@ -282,6 +287,7 @@ export function gameStateToPayload(state: GameState): Phase2SavePayload {
     accountVault: accountVaultToSave(state.accountVault),
     tutorial: state.tutorial,
     clan: state.clan,
+    progression: state.progression,
     meta: {
       lastActiveAt: state.meta.lastActiveAt,
     },
@@ -329,6 +335,7 @@ export function gameStateFromPayload(payload: Phase2SavePayload): GameState {
     accountVault: accountVaultFromSave(payload.accountVault),
     tutorial: payload.tutorial,
     clan: payload.clan,
+    progression: payload.progression,
     meta: {
       lastActiveAt: payload.meta.lastActiveAt,
       lastSavedAt: null,

@@ -35,6 +35,8 @@ export type TutorialService = {
   nextStep(): void;
   finish(): void;
   skip(): void;
+  /** Player's "skip tutorial": ends every guide for this character. */
+  skipAll(): void;
   maybeAutoStart(): void;
   evaluateMilestones(): void;
   destroy(): void;
@@ -288,6 +290,22 @@ export function createTutorialService(
         return;
       }
       completeActiveGuide();
+    },
+
+    skipAll() {
+      clearHooks();
+      active = false;
+      currentIndex = -1;
+      store.setState((prev) => ({
+        ...prev,
+        tutorial: {
+          step: -1,
+          finished: true,
+          activeGuide: null,
+          completedGuides: [...TUTORIAL_GUIDE_IDS],
+        },
+      }));
+      eventBus.publish("tutorial:end", {});
     },
 
     maybeAutoStart() {

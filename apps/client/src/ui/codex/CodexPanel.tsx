@@ -110,7 +110,7 @@ export function CodexPanel({ session }: Props) {
           const canDecrypt =
             !decrypted &&
             bossReady &&
-            state.resources.particles >= BigInt(node.cost);
+            state.resources.mnemeFragmente >= BigInt(node.cost);
           return (
             <li
               key={node.id}
@@ -139,7 +139,7 @@ export function CodexPanel({ session }: Props) {
               {!decrypted ? (
                 <>
                   <CostChips
-                    cost={{ particles: node.cost }}
+                    cost={{ mneme: node.cost }}
                     resources={state.resources}
                     t={t}
                   />

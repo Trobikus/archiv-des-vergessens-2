@@ -72,12 +72,6 @@ export const TUTORIAL_GUIDES = {
         action: "next",
       },
       {
-        text: "Öffne zuerst das <b>Archiv</b>.",
-        text_en: "First open the <b>Archive</b>.",
-        target: "#hub-archive",
-        action: "click_target",
-      },
-      {
         text: "Klicke mehrmals auf <b>Sammeln</b>, bis du mindestens 50 Partikel hast.",
         text_en:
           "Click <b>Gather</b> until you have at least 50 particles.",

@@ -14,6 +14,7 @@ import {
   rollHeroAutoAttack,
 } from "@adv/sim";
 
+import { computeBonuses } from "./bonuses";
 import type {
   BattleState,
   CombatLogEntry,
@@ -67,6 +68,11 @@ const DEFAULT_SPELLS: readonly SpellState[] = [
 ];
 
 let floatingSeq = 0;
+
+/** Lore bonus vs. mid- and end-of-chapter bosses (fights 5 and 10). */
+function chapterBossMult(boss: { readonly id: number }, state: GameState): number {
+  return boss.id % 5 === 0 ? computeBonuses(state).bossDamageMult : 1;
+}
 
 function pushLog(
   log: readonly CombatLogEntry[],
@@ -248,7 +254,7 @@ export function createStoryService(
         const damage = calculateSpearDamage(
           combat,
           battle.boss,
-          damageMultiplier,
+          damageMultiplier * chapterBossMult(battle.boss, state),
         );
         bossHp = Math.max(0, bossHp - damage);
         logMessage = `Speer des Bundes: ${String(damage)} Schaden.`;
@@ -278,7 +284,12 @@ export function createStoryService(
         floatingTexts,
         spells: battle.spells.map((entry) =>
           entry.id === spellId
-            ? { ...entry, cooldown: entry.maxCooldown }
+            ? {
+                ...entry,
+                cooldown: Math.floor(
+                  entry.maxCooldown * computeBonuses(state).cooldownMult,
+                ),
+              }
             : entry,
         ),
         activeEffects: {
@@ -322,23 +333,40 @@ export function createStoryService(
       let shieldAmount = battle.activeEffects.shieldAmount;
       let isEnraged = battle.activeEffects.isEnraged;
 
+      const bonuses = computeBonuses(state);
+      const hitMult = damageMultiplier * chapterBossMult(battle.boss, state);
       const heroHit = rollHeroAutoAttack(
         combat,
         battle.boss,
         nextRandom,
-        damageMultiplier,
+        hitMult,
       );
-      bossHp = Math.max(0, bossHp - heroHit.damage);
+      let heroDamage = heroHit.damage;
+      if (nextRandom() < bonuses.extraAttackChance) {
+        heroDamage += rollHeroAutoAttack(
+          combat,
+          battle.boss,
+          nextRandom,
+          hitMult,
+        ).damage;
+      }
+      if (bonuses.hpRegenPerSec > 0) {
+        heroHp = Math.min(
+          battle.heroMaxHp,
+          heroHp + Math.floor((battle.heroMaxHp * bonuses.hpRegenPerSec * deltaMs) / 1000),
+        );
+      }
+      bossHp = Math.max(0, bossHp - heroDamage);
       combatLog = pushLog(combatLog, {
-        text: `Du triffst ${battle.boss.name} für ${String(heroHit.damage)} Schaden.${heroHit.isCrit ? " (KRITISCH!)" : ""}`,
+        text: `Du triffst ${battle.boss.name} für ${String(heroDamage)} Schaden.${heroHit.isCrit ? " (KRITISCH!)" : ""}`,
         type: heroHit.isCrit ? "crit" : "damage-deal",
       });
       floatingTexts = pushFloat(
         floatingTexts,
-        String(heroHit.damage),
+        String(heroDamage),
         heroHit.isCrit ? "crit" : "damage",
       );
-      recordHeroHit(heroHit.damage, heroHit.isCrit);
+      recordHeroHit(heroDamage, heroHit.isCrit);
 
       if (bossHp <= 0) {
         store.setState((prev) => ({

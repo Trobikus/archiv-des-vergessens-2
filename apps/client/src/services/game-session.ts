@@ -33,6 +33,7 @@ import {
   createChallengeService,
   type ChallengeService,
 } from "./challenge-service";
+import { createArchiveService, type ArchiveService } from "./archive-service";
 import { createClanService, type ClanService } from "./clan-service";
 import {
   createCodexService,
@@ -111,6 +112,7 @@ export type GameSession = {
   readonly talents: TalentService;
   readonly challenges: ChallengeService;
   readonly clan: ClanService;
+  readonly archive: ArchiveService;
   readonly i18n: I18nService;
   readonly saves: SaveStore;
   boot(onProgress?: BootProgressListener): Promise<OfflineReport | null>;
@@ -199,13 +201,27 @@ export function createGameSession(
   const accountVault = createAccountVaultService(store, eventBus);
   const tutorial = createTutorialService(store, eventBus);
   const clan = createClanService(store, eventBus, resources, library);
+  const archive = createArchiveService(store, eventBus);
   const i18n = createI18nService(store);
+  // Talent points follow the hero level live, not only on boot.
+  const syncTalents = (): void => {
+    talents.syncPointsFromHeroLevel();
+  };
+  eventBus.subscribe("story:bossDefeated", syncTalents);
+  eventBus.subscribe("relicHunt:result", syncTalents);
+  // Purchases are saved right away instead of waiting for the autosave.
+  for (const evt of ["archive:prestige", "archive:woven", "forge:crafted"]) {
+    eventBus.subscribe(evt, () => {
+      void saveNow();
+    });
+  }
   const saves = createSaveStore(storage);
 
   let ticker: Ticker | null = null;
   let frameBudget: FrameBudgetMonitor | null = null;
   let autosaveTimer: ReturnType<typeof setInterval> | null = null;
   let destroyed = false;
+  let onVisibility: (() => void) | null = null;
 
   const setVisualDegraded = (degraded: boolean): void => {
     store.setState((prev) => {
@@ -296,6 +312,7 @@ export function createGameSession(
     talents,
     challenges,
     clan,
+    archive,
     i18n,
     saves,
 
@@ -376,6 +393,30 @@ export function createGameSession(
       ticker = createTicker(tickerOptions);
       ticker.start();
 
+      // An idle game must keep producing while the window is hidden or
+      // minimised: frames stop there, so the gap is settled like offline time.
+      if (typeof document !== "undefined") {
+        onVisibility = () => {
+          if (destroyed || ticker === null) {
+            return;
+          }
+          if (document.hidden) {
+            ticker.stop();
+            void saveNow();
+            return;
+          }
+          const resumed = offline.applyOnBoot(nowFn());
+          if (resumed !== null && resumed.elapsedSeconds < 60) {
+            store.setState((prev) => ({
+              ...prev,
+              meta: { ...prev.meta, offlineReport: null },
+            }));
+          }
+          ticker.start();
+        };
+        document.addEventListener("visibilitychange", onVisibility);
+      }
+
       const settingsAutosave = store.getState().settings.autosaveMs;
       const autosaveMs = options.autosaveMs ?? settingsAutosave;
       autosaveTimer = setInterval(() => {
@@ -439,6 +480,10 @@ export function createGameSession(
 
     destroy() {
       destroyed = true;
+      if (onVisibility !== null && typeof document !== "undefined") {
+        document.removeEventListener("visibilitychange", onVisibility);
+        onVisibility = null;
+      }
       ticker?.destroy();
       ticker = null;
       frameBudget?.reset();

@@ -1,5 +1,3 @@
-import { formatAmount } from "@adv/core";
-
 import type { GameSession } from "../../services/game-session";
 import { Tip } from "../Tip";
 import { useStore } from "../useStore";
@@ -9,7 +7,7 @@ type Props = {
 };
 
 export function AchievementPanel({ session }: Props) {
-  const state = useStore(session.store);
+  useStore(session.store);
   const achievements = session.achievements.getAchievements();
   const streak = session.dailyRewards.getStreak();
   const canClaimDaily = session.dailyRewards.canClaimToday();
@@ -29,8 +27,6 @@ export function AchievementPanel({ session }: Props) {
           >
             {session.i18n.translate("achievements.streak")}: {String(streak)}
           </Tip>
-          {" · Particles: "}
-          {formatAmount(state.resources.particles)}
         </p>
         <button
           type="button"
@@ -41,7 +37,9 @@ export function AchievementPanel({ session }: Props) {
             session.dailyRewards.claimDailyReward();
           }}
         >
-          {canClaimDaily ? "Claim daily reward" : "Already claimed"}
+          {canClaimDaily
+            ? session.i18n.translate("achievements.claimDaily")
+            : session.i18n.translate("achievements.dailyClaimed")}
         </button>
       </article>
 
@@ -51,7 +49,9 @@ export function AchievementPanel({ session }: Props) {
             <p class="hub-card__title">{ach.label}</p>
             <p class="game__meta">
               {ach.progress}/{ach.target}
-              {ach.achieved ? " · Unlocked" : ""}
+              {ach.achieved
+                ? ` · ${session.i18n.translate("achievements.unlocked")}`
+                : ""}
             </p>
             <button
               type="button"
@@ -62,7 +62,11 @@ export function AchievementPanel({ session }: Props) {
                 session.achievements.claimReward(ach.id);
               }}
             >
-              {ach.claimed ? "Claimed" : ach.achieved ? "Claim" : "Locked"}
+              {ach.claimed
+                ? session.i18n.translate("achievements.claimed")
+                : ach.achieved
+                  ? session.i18n.translate("common.claim")
+                  : session.i18n.translate("common.locked")}
             </button>
           </li>
         ))}

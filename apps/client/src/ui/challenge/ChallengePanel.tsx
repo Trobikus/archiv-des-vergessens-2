@@ -15,14 +15,20 @@ export function ChallengePanel({ session }: Props) {
     <section class="hub-panel" data-testid="challenge-panel">
       <h2 class="game__heading">{session.i18n.translate("hub.challenges")}</h2>
       <p class="game__meta">
-        Active: {state.challenges.active ?? "none"} · Completed:{" "}
-        {String(state.challenges.completed.length)}
+        {session.i18n
+          .translate("challenges.summary")
+          .replace(
+            "{active}",
+            challenges.find((c) => c.id === state.challenges.active)?.name ??
+              session.i18n.translate("challenges.none"),
+          )
+          .replace("{done}", String(state.challenges.completed.length))}
       </p>
       {bonuses.droughtBonus ? (
-        <p class="game__meta">Permanent +50% idle production unlocked.</p>
+        <p class="game__meta">{session.i18n.translate("challenges.droughtDone")}</p>
       ) : null}
       {bonuses.pacifistRing ? (
-        <p class="game__meta">Second ring slot unlocked.</p>
+        <p class="game__meta">{session.i18n.translate("challenges.pacifistDone")}</p>
       ) : null}
 
       <ul class="hub-list">
@@ -35,7 +41,7 @@ export function ChallengePanel({ session }: Props) {
               <p class="game__meta">{challenge.desc}</p>
               <p class="game__meta">{challenge.rewardDesc}</p>
               {done ? (
-                <p class="game__meta">Completed</p>
+                <p class="game__meta">{session.i18n.translate("common.done")}</p>
               ) : active ? (
                 <button
                   type="button"
@@ -44,7 +50,7 @@ export function ChallengePanel({ session }: Props) {
                     session.challenges.abortChallenge();
                   }}
                 >
-                  Abort
+                  {session.i18n.translate("challenges.abort")}
                 </button>
               ) : (
                 <Tip text={session.i18n.translate("challenges.startTip")}>
@@ -57,7 +63,7 @@ export function ChallengePanel({ session }: Props) {
                       session.challenges.startChallenge(challenge.id);
                     }}
                   >
-                    Start
+                    {session.i18n.translate("common.start")}
                   </button>
                 </Tip>
               )}

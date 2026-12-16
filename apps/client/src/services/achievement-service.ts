@@ -32,17 +32,17 @@ function buildProgressMap(state: GameState): Record<string, number> {
     recipes_10: state.forge.craftedCount,
     recipes_50: state.forge.craftedCount,
     recipes_100: state.forge.craftedCount,
-    expeditions_1: 0,
-    expeditions_10: 0,
-    expeditions_50: 0,
-    expeditions_100: 0,
+    expeditions_1: state.progression.expeditionsCompleted,
+    expeditions_10: state.progression.expeditionsCompleted,
+    expeditions_50: state.progression.expeditionsCompleted,
+    expeditions_100: state.progression.expeditionsCompleted,
     boss_1: defeated,
     boss_5: defeated,
     boss_10: defeated,
     boss_20: defeated,
     boss_first_no_equip: 0,
-    prestige_1: 0,
-    prestige_5: 0,
+    prestige_1: state.progression.prestigeCount,
+    prestige_5: state.progression.prestigeCount,
   };
 }
 

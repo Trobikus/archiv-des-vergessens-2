@@ -18,10 +18,11 @@ export function SkillTreePanel({ session }: Props) {
       <h2 class="game__heading">{session.i18n.translate("hub.skilltree")}</h2>
       <p class="game__meta">
         <Tip text={session.i18n.translate("skilltree.pointsTip")}>
-          Points: {String(state.talents.points)}
+          {session.i18n
+            .translate("skilltree.summary")
+            .replace("{points}", String(state.talents.points))
+            .replace("{nodes}", String(Math.max(0, allocated.size - 1)))}
         </Tip>
-        {" · Nodes: "}
-        {String(allocated.size)}
       </p>
 
       <div class="hub-skill-grid">
@@ -42,7 +43,12 @@ export function SkillTreePanel({ session }: Props) {
             >
               <p class="hub-skill-node__icon">{node.icon}</p>
               <p class="hub-skill-node__name">{node.name}</p>
-              <p class="game__meta">Cost {String(node.cost)}</p>
+              <p class="game__meta hub-skill-node__desc">{node.description}</p>
+              <p class="game__meta">
+                {session.i18n
+                  .translate("skilltree.cost")
+                  .replace("{cost}", String(node.cost))}
+              </p>
               <span class="tip__bubble" role="tooltip">
                 <strong class="tip__title">{node.name}</strong>
                 <span>{node.description}</span>
@@ -57,7 +63,7 @@ export function SkillTreePanel({ session }: Props) {
                     session.talents.unallocateNode(node.id);
                   }}
                 >
-                  Refund
+                  {session.i18n.translate("skilltree.refund")}
                 </button>
               ) : (
                 <button
@@ -69,7 +75,7 @@ export function SkillTreePanel({ session }: Props) {
                     session.talents.allocateNode(node.id);
                   }}
                 >
-                  Allocate
+                  {session.i18n.translate("skilltree.allocate")}
                 </button>
               )}
             </article>
@@ -85,7 +91,7 @@ export function SkillTreePanel({ session }: Props) {
             session.talents.resetTalents();
           }}
         >
-          Reset tree
+          {session.i18n.translate("skilltree.reset")}
         </button>
       </Tip>
     </section>

@@ -17,6 +17,7 @@ import {
   type StatKey,
 } from "@adv/sim";
 
+import { computeBonuses } from "./bonuses";
 import type {
   EquipmentState,
   GameState,
@@ -80,7 +81,18 @@ export function createHeroService(store: Store<GameState>): HeroService {
     getAttributes,
 
     getCombatStats() {
-      return calculateCombatStats(getAttributes());
+      const base = calculateCombatStats(getAttributes());
+      const b = computeBonuses(store.getState());
+      const defense = Math.floor(base.defense * b.defenseMult);
+      return {
+        ...base,
+        attack: Math.max(1, Math.floor(base.attack * b.damageMult)),
+        defense,
+        maxHp: Math.floor(base.maxHp * b.maxHpMult),
+        damageReduction: defense / (defense + 100),
+        critChance: Math.min(80, base.critChance + b.critChanceAdd),
+        critDamage: base.critDamage + b.critDamageAdd,
+      };
     },
 
     createHero({ name, classId }) {
@@ -119,7 +131,7 @@ export function createHeroService(store: Store<GameState>): HeroService {
           expToNext: hero.expToNext,
           unspentStatPoints: hero.unspentStatPoints,
         },
-        amount,
+        amount * computeBonuses(store.getState()).xpMult,
         {
           maxLevel: CONFIG.HERO.MAX_LEVEL,
           statPointsPerLevel: CONFIG.HERO.STAT_POINTS_PER_LEVEL,

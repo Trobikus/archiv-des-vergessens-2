@@ -7,6 +7,24 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Erinnerungen weben:** Mneme hat jetzt einen Zweck. Im Archiv kauft man damit dauerhafte Stufen für Angriff, Lebenspunkte, Partikel pro Klick und Clan-Ertrag
+- **Verewigung (Prestige):** Ab Boss 20 setzt die Verewigung Partikel, Mneme, Klickkraft, Archivstufe, Weben und Bibliothek zurück und gibt Ewige Mneme (+10 % Ertrag, +5 % Kampfkraft je Stück). Held, Ausrüstung, Chronik, Kodex und Erfolge bleiben
+- **Ausrüstung aufwerten:** Die Schmiede kann angelegte Gegenstände mit Gedächtnisstaub verstärken
+- Spielstand speichert den neuen Fortschritt (Weben, Verewigungen, Kodex-Deutungen, Expeditionen); alte Spielstände laden ohne Migration
+
+### Fixed
+
+- **Hauptmissionen:** Neun Missionen waren unerfüllbar, die Kette hing ab Mission 2. Rekrutieren, Expeditionen und Verewigungen zählen jetzt; Mission 1 zählt gesammelte Partikel insgesamt
+- **Tagesmission Expeditionen** und die Expeditions- und Verewigungs-Erfolge zählen
+- **Talente wirken** (Schaden, Leben, Rüstung, Krit, Tempo, Abklingzeit, Regeneration, Mneme, Erfahrung) und Talentpunkte kommen bei jedem Stufenaufstieg dazu
+- **Kodex-Deutungen wirken** und kosten Mneme statt Partikel
+- **Hintergrund:** Ist das Fenster verdeckt oder minimiert, wird die Zeit beim Zurückkehren wie Offline-Zeit nachgeholt
+- **Tutorial überspringen** beendet alle Anleitungen; der überflüssige Schritt „Öffne das Archiv" ist weg
+- Clan-Mitgliedernamen sind lesbar; Prestige-Rezept ist sichtbar gesperrt; Käufe werden sofort gespeichert
+- Englische Reste in Talenten, Anomalien, Erfolgen, Bibliothek und Archiv übersetzt; Uhrzeit im deutschen Format
+
 ## [0.4.2-alpha] — 2026-12-16
 
 ### Added

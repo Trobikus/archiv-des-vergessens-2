@@ -139,7 +139,7 @@ export function TutorialUI({ session }: Props) {
             class="game__btn game__btn--ghost"
             data-testid="tutorial-skip"
             onClick={() => {
-              session.tutorial.skip();
+              session.tutorial.skipAll();
             }}
           >
             {t("tutorial.skip")}

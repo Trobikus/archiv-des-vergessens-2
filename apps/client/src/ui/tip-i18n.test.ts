@@ -40,7 +40,7 @@ describe("hub tip i18n keys", () => {
   });
 
   it("uses English tip titles in EN locale (not hardcoded German)", () => {
-    expect(EN["archiv.idleLevel"]).toBe("Idle Level");
+    expect(EN["archiv.idleLevel"]).toBe("Archive level");
     expect(EN["archiv.clickPower"]).toBe("Click Power");
     expect(EN["analytics.totalDamage"]).toBe("Total Damage");
     expect(EN["clan.role.collector"]).toBe("Collector");
@@ -73,7 +73,7 @@ describe("hub tip i18n keys", () => {
       .replace("{boss}", "3");
     expect(de).toContain("100");
     expect(de).toContain("3");
-    expect(en).toContain("particles");
-    expect(de).toContain("Partikel");
+    expect(en).toContain("Mneme");
+    expect(de).toContain("Mneme");
   });
 });

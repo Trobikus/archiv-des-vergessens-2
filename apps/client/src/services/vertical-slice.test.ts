@@ -188,7 +188,8 @@ describe("phase-2 vertical slice", () => {
 
       session.resources.addParticles(10);
       expect(session.idle.buyLevel(1)).toBe(true);
-      expect(session.idle.getYieldPerSecond()).toBe(1);
+      // 1 Mneme/s base × 1.02 from the always-allocated start talent (+2 % Mneme).
+      expect(session.idle.getYieldPerSecond()).toBeCloseTo(1.02);
 
       // Drive ~1.5s of wall time through the rAF→now wrapper in game-session.
       for (let i = 0; i < 6; i++) {

@@ -130,7 +130,7 @@ export function createCodexService(
         return false;
       }
       const cost = BigInt(node.cost);
-      if (state.resources.particles < cost) {
+      if (state.resources.mnemeFragmente < cost) {
         return false;
       }
       const choice = node.choices.find((entry) => entry.id === choiceId);
@@ -142,11 +142,15 @@ export function createCodexService(
         ...prev,
         resources: {
           ...prev.resources,
-          particles: prev.resources.particles - cost,
+          mnemeFragmente: prev.resources.mnemeFragmente - cost,
         },
         codex: {
           ...prev.codex,
           decryptedLoreIds: [...prev.codex.decryptedLoreIds, nodeId],
+        },
+        progression: {
+          ...prev.progression,
+          loreChoices: { ...prev.progression.loreChoices, [nodeId]: choiceId },
         },
       }));
       eventBus.publish("lore:nodeDecrypted", {

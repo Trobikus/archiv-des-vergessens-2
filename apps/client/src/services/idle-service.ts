@@ -5,6 +5,7 @@ import {
   calculateYieldPerSecond,
 } from "@adv/sim";
 
+import { computeBonuses } from "./bonuses";
 import type { GameState } from "../state/game-state";
 import type { ResourceService } from "./resource-service";
 
@@ -39,7 +40,9 @@ export function createIdleService(
         gen.level,
         gen.upgrades.focusBonus,
         getPrestigeMultiplier(),
-      ) * getDroughtMultiplier()
+      ) *
+      getDroughtMultiplier() *
+      computeBonuses(store.getState()).mnemeMult
     );
   };
 

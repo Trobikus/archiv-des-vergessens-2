@@ -5,6 +5,7 @@ import {
   calculateGatherUpgradeCost,
 } from "@adv/sim";
 
+import { computeBonuses } from "./bonuses";
 import type { GameState } from "../state/game-state";
 import type { LibraryService } from "./library-service";
 import type { ResourceService } from "./resource-service";
@@ -37,9 +38,11 @@ export function createGatherService(
     return 1 + library.getBonus("gather_boost");
   };
 
+  const bonusMult = (): number => computeBonuses(store.getState()).clickMult;
+
   return {
     getClickGain() {
-      return Math.floor(baseGain() * gatherBoost());
+      return Math.floor(baseGain() * gatherBoost() * bonusMult());
     },
 
     getUpgradeCost() {
@@ -51,7 +54,7 @@ export function createGatherService(
       if (now - state.gather.lastClickAt < CONFIG.GATHER.COOLDOWN_MS) {
         return 0;
       }
-      const gain = Math.floor(baseGain() * gatherBoost());
+      const gain = Math.floor(baseGain() * gatherBoost() * bonusMult());
       if (gain <= 0) {
         return 0;
       }
