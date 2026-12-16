@@ -7,6 +7,24 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.2-alpha] — 2026-12-16
+
+### Added
+
+- **Animierte 3D-Helden:** Charakterauswahl und Heldenerstellung zeigen die gewählte Klasse als animierte 3D-Figur auf einem Sockel (goldenes Randlicht, Nebel, Staubpartikel, per Ziehen drehbar). Idle-Schleife plus Klassen-Geste bei Klassenwahl, Slot-Auswahl und Erstellung. Die CSS-Silhouette bleibt als Rückfall beim Laden und ohne WebGL. Platzhaltermodelle (KayKit Adventurers, CC0)
+- **Hauptmission im Archiv:** Die aktuelle Hauptmission samt Einlösen-Knopf steht als nächstes Ziel im Archiv
+- **Aufmerksamkeits-Rauten:** Hauptreiter zeigen eine Raute, wenn etwas zu tun ist (unverteilte Attributpunkte, einlösbare Missionen)
+
+### Changed
+
+- **Archiv-Layout:** Links das Gedankenarchiv inkl. Leerlaufstatus, rechts die Klickkraft; die doppelte Partikel-/Mneme-Karte wurde durch ein Sammel-Dock unten mittig ersetzt
+- **Klick-Feedback:** Sammeln zeigt sofort ein „+N"-Aufpoppen, bezahlbare Verbesserungen pulsieren
+- **Kodex als Sammlung:** Kategorien mit Fortschritt, gesperrte Silhouetten und Lore-Chroniken mit Voraussetzung, Kosten und Auswirkungen der Entscheidungen vorab sichtbar
+
+### Fixed
+
+- Tutorial-Karte sitzt oben und verdeckt weder Dock noch Fußleiste
+
 ## [0.4.1-alpha] — 2026-12-16
 
 ### Changed
