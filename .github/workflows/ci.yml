@@ -67,3 +67,21 @@ jobs:
           name: playwright-report
           path: tools/e2e/playwright-report
           if-no-files-found: ignore
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: npm audit (alle Abhängigkeiten, ab moderate)
+        run: npm audit --audit-level=moderate
+      - uses: dtolnay/rust-toolchain@stable
+      - name: cargo audit (Desktop und Launcher)
+        run: |
+          cargo install cargo-audit --locked
+          (cd apps/desktop/src-tauri && cargo audit)
+          (cd apps/launcher/src-tauri && cargo audit)

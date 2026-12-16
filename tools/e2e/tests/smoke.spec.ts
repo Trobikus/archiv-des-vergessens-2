@@ -13,6 +13,7 @@ test("client smoke: intro → character select", async ({ page }) => {
 
   const skip = page.getByTestId("intro-skip");
   const charSelect = page.getByTestId("character-select");
+  const patchNotes = page.getByTestId("patchnotes");
 
   // Boot may finish before the full intro: skip appears. Or intro auto-exits
   // to the character select — the game boots straight into local play.
@@ -20,8 +21,13 @@ test("client smoke: intro → character select", async ({ page }) => {
     skip.waitFor({ state: "visible", timeout: 60_000 }).then(async () => {
       await skip.click();
     }),
-    charSelect.waitFor({ state: "visible", timeout: 60_000 }),
+    patchNotes.waitFor({ state: "visible", timeout: 60_000 }),
   ]);
+
+  // Patchnotes erscheinen einmal nach einem Update, vor der Charakterauswahl.
+  await expect(patchNotes).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId("patchnotes-ok").click();
+  await expect(patchNotes).toBeHidden();
 
   await expect(charSelect).toBeVisible({ timeout: 30_000 });
   expect(pageErrors).toEqual([]);

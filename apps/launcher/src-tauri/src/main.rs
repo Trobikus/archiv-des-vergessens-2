@@ -634,7 +634,7 @@ async fn download_and_extract_game(
             None => continue,
         };
 
-        if file.name().ends_with('/') {
+        if file.is_dir() {
             fs::create_dir_all(&outpath).map_err(|e| e.to_string())?;
         } else {
             if let Some(parent) = outpath.parent() {

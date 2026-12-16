@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 
+import { getAppVersion } from "../app-version";
 import type { BootProgress } from "../services/boot-progress";
 import { initDesktopShell } from "../services/desktop-shell";
+import { markPatchNotesSeen, pendingPatchNotes } from "../services/patch-notes";
 import { createGameSession, type GameSession } from "../services/game-session";
 import { CharacterSelectView } from "./CharacterSelectView";
 import { GameView } from "./GameView";
 import { IntroView } from "./IntroView";
 import { OptionsView } from "./OptionsView";
+import { PatchNotesView } from "./PatchNotesView";
 import { PauseMenu } from "./PauseMenu";
 import { PcFrame } from "./PcFrame";
 import {
@@ -382,6 +385,7 @@ export function App() {
   );
   const [bootReady, setBootReady] = useState(false);
   const [introDone, setIntroDone] = useState(false);
+  const [patchNotesOpen, setPatchNotesOpen] = useState(true);
 
   useEffect(() => {
     const next = createGameSession({ useIndexedDb: true });
@@ -440,7 +444,20 @@ export function App() {
   } else if (session === null) {
     content = <BootShell message="Lade Spielstand…" />;
   } else {
-    content = <SessionRoot session={session} />;
+    const notes = patchNotesOpen ? pendingPatchNotes(getAppVersion()) : null;
+    content =
+      notes !== null ? (
+        <PatchNotesView
+          entry={notes}
+          locale={session.i18n.getLocale() === "en" ? "en" : "de"}
+          onConfirm={() => {
+            markPatchNotesSeen(notes.version);
+            setPatchNotesOpen(false);
+          }}
+        />
+      ) : (
+        <SessionRoot session={session} />
+      );
   }
 
   return <PcFrame>{content}</PcFrame>;

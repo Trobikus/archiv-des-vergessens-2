@@ -61,10 +61,8 @@ function clampAffinity(value: number): number {
 export function createStoryBranchService(
   store: Store<GameState>,
   eventBus: EventBus,
-  heroService?: HeroService,
+  _heroService?: HeroService,
 ): StoryBranchService {
-  void heroService;
-
   const getBranch = () => store.getState().storyBranch;
 
   const getCurrentNode = (): StoryBranchNode | null => {

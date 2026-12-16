@@ -7,6 +7,18 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.4-alpha] — 2026-12-16
+
+### Security
+
+- **Abhängigkeiten aktualisiert, alle bekannten Schwachstellen behoben** (`npm audit`: 0, `cargo audit`: 0 Schwachstellen in Spiel und Launcher). Betroffen waren u. a. rustls/TLS, quinn, serde_json, url und die Zertifikatslisten in Spiel und Launcher
+- **Launcher:** ZIP-Bibliothek 2 → 9 und Signaturbibliothek ed25519-dalek 2 → 3; Signaturprüfung vor dem Entpacken bleibt unverändert
+- Entwicklungswerkzeuge: Vitest 3 → 5, Vite und ESLint-Kette aktualisiert (ohne Einfluss auf das ausgelieferte Spiel)
+
+### Added
+
+- **Patchnotes nach dem Intro:** Nach einem Update zeigt das Spiel einmalig die Neuerungen mit „Verstanden", bevor die Charakterauswahl erscheint. Gemerkt wird nur die bestätigte Version (nicht im Spielstand, alte Spielstände bleiben unverändert)
+
 ## [0.4.3-alpha] — 2026-12-16
 
 ### Changed
