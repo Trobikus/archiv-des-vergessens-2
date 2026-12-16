@@ -24,3 +24,6 @@ Gekürzt mit glTF-Transform: nur die zwei Clips oben, unbenutzte Waffen entfernt
 2. Mindestens einen Loop-Clip (Idle) und einen kurzen Einmal-Clip (Geste) einbacken.
 3. Datei hier ablegen und Clip-Namen in `hero-models.ts` eintragen.
 4. Keine Draco/Meshopt-Kompression: die Tauri-CSP erlaubt kein WebAssembly.
+5. Texturen in der `.glb` einbetten. three.js lädt sie über `fetch(blob:…)`, darum
+   braucht die Tauri-CSP `blob:` in `connect-src`. Fehlt die Textur trotzdem,
+   färbt die Bühne die Figur in `fallbackColor` der Klasse (`hero-models.ts`).

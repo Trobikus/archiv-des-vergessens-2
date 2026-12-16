@@ -96,8 +96,12 @@ function disposeCloneMaterials(root: Object3D): void {
   });
 }
 
-/** Darken the bright stock palette so it sits in the gold-on-black look. */
-function gradeMaterials(root: Object3D): void {
+/**
+ * Darken the bright stock palette so it sits in the gold-on-black look.
+ * A material whose texture failed to load gets the class colour instead of
+ * rendering as untextured clay.
+ */
+function gradeMaterials(root: Object3D, fallbackColor: number): void {
   const tint = new Color(0xcfc3ad);
   root.traverse((node) => {
     if (!(node instanceof Mesh)) {
@@ -109,6 +113,9 @@ function gradeMaterials(root: Object3D): void {
     const grade = (material: Material): Material => {
       const own = material.clone();
       if (own instanceof MeshStandardMaterial) {
+        if (own.map === null) {
+          own.color.set(fallbackColor);
+        }
         own.color.multiply(tint);
         own.roughness = Math.max(own.roughness, 0.72);
       }
@@ -291,7 +298,7 @@ export function createHeroStage(
     }
 
     const root = cloneSkinned(template.scene);
-    gradeMaterials(root);
+    gradeMaterials(root, spec.fallbackColor);
 
     // Normalise height so every model fills the pedestal the same way.
     root.updateMatrixWorld(true);
