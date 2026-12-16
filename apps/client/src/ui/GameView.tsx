@@ -238,6 +238,41 @@ export function GameView({ session }: Props) {
         )
       : 0;
   const offline = state.meta.offlineReport;
+  const mainQuest = session.quests.getCurrentQuest();
+  const mainQuestDone = session.quests.isCurrentQuestComplete();
+  const dailyClaimable = session.quests
+    .getDailyQuests()
+    .some((daily) => daily.isComplete && !daily.isClaimed);
+  /** Tabs with something for the player to do right now. */
+  const attention: Partial<Record<CategoryId, boolean>> = {
+    hero: state.hero.unspentStatPoints > 0,
+    missions: mainQuestDone || dailyClaimable,
+  };
+  const [gatherPops, setGatherPops] = useState<
+    readonly { readonly id: number; readonly amount: number }[]
+  >([]);
+
+  useEffect(() => {
+    let seq = 0;
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    const sub = session.eventBus.subscribe("quest:manualGather", () => {
+      seq += 1;
+      const id = seq;
+      const amount = session.gather.getClickGain();
+      setGatherPops((prev) => [...prev.slice(-5), { id, amount }]);
+      const timer = setTimeout(() => {
+        timers.delete(timer);
+        setGatherPops((prev) => prev.filter((pop) => pop.id !== id));
+      }, 900);
+      timers.add(timer);
+    });
+    return () => {
+      session.eventBus.unsubscribe(sub);
+      for (const timer of timers) {
+        clearTimeout(timer);
+      }
+    };
+  }, [session]);
   const sceneId = SCENE_BY_CATEGORY[category];
 
   const openCategory = (id: CategoryId): void => {
@@ -346,6 +381,13 @@ export function GameView({ session }: Props) {
               }}
             >
               <span class="game__tab-label">{t(def.labelKey)}</span>
+              {attention[def.id] === true && category !== def.id ? (
+                <span
+                  class="game__tab-badge"
+                  data-testid={`tab-badge-${def.id}`}
+                  aria-label="!"
+                />
+              ) : null}
               {category === def.id ? (
                 <span class="game__tab-ornament" aria-hidden="true">
                   <span class="game__tab-ornament-line" />
@@ -794,7 +836,11 @@ export function GameView({ session }: Props) {
                 <div class="game__actions game__actions--stack">
                   <button
                     type="button"
-                    class="game__btn game__btn--primary game__btn--framed"
+                    class={
+                      canBuyArchiv
+                        ? "game__btn game__btn--primary game__btn--framed is-ready"
+                        : "game__btn game__btn--primary game__btn--framed"
+                    }
                     data-testid="archiv-buy"
                     disabled={!canBuyArchiv}
                     title={
@@ -817,6 +863,48 @@ export function GameView({ session }: Props) {
                 </div>
               </section>
 
+              <section
+                class="archiv-goal shell-frame"
+                data-testid="archiv-goal"
+              >
+                <span class="shell-frame__corners" aria-hidden="true" />
+                <h3 class="game__status-card__title shell-heading">
+                  {t("quests.main")}
+                </h3>
+                {mainQuest !== null ? (
+                  <>
+                    <p class="archiv-goal__text">
+                      {state.settings.locale === "en"
+                        ? mainQuest.text_en
+                        : mainQuest.text}
+                    </p>
+                    <p class="archiv-goal__reward">
+                      {state.settings.locale === "en"
+                        ? mainQuest.rewardText_en
+                        : mainQuest.rewardText}
+                    </p>
+                    <button
+                      type="button"
+                      class={
+                        mainQuestDone
+                          ? "game__btn game__btn--primary game__btn--framed is-ready"
+                          : "game__btn game__btn--framed"
+                      }
+                      data-testid="archiv-goal-claim"
+                      disabled={!mainQuestDone}
+                      onClick={() => {
+                        session.quests.claimReward();
+                      }}
+                    >
+                      {mainQuestDone
+                        ? t("quests.claimReward")
+                        : t("quests.inProgress")}
+                    </button>
+                  </>
+                ) : (
+                  <p class="archiv-goal__text">{t("quests.allMainDone")}</p>
+                )}
+              </section>
             </aside>
 
             <div class="game__archiv-center">
@@ -875,6 +963,13 @@ export function GameView({ session }: Props) {
                   <kbd aria-hidden="true">R</kbd>
                   {t("archiv.gather")}
                 </button>
+                <span class="archiv-dock__pops" aria-hidden="true">
+                  {gatherPops.map((pop) => (
+                    <span key={pop.id} class="archiv-dock__pop">
+                      +{formatAmount(pop.amount)}
+                    </span>
+                  ))}
+                </span>
               </section>
             </div>
 
@@ -922,7 +1017,11 @@ export function GameView({ session }: Props) {
                   <div class="game__actions">
                     <button
                       type="button"
-                      class="game__btn game__btn--framed"
+                      class={
+                        canUpgradeGather
+                          ? "game__btn game__btn--framed is-ready"
+                          : "game__btn game__btn--framed"
+                      }
                       data-testid="gather-upgrade"
                       disabled={!canUpgradeGather}
                       title={
