@@ -7,6 +7,8 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.3-alpha] — 2026-12-16
+
 ### Changed
 
 - **Balancing v2** (bewusst weg von den v1-Zahlen, siehe `docs/adr/0004-balancing-v2.md`): Klickkraft wächst langsamer als ihre Kosten, Clan-Mitglieder bringen dreimal so viele Partikel, Bosse wachsen pro Kapitel nur noch ×1,35 Leben und ×1,25 Angriff
@@ -23,11 +25,10 @@ project follows [Semantic Versioning](https://semver.org/).
 
 - **Trainingskämpfe:** besiegte Gegner erneut bekämpfen, für halbe Erfahrung und Partikel
 - Fortschritt wird kurz nach Käufen, Siegen und Belohnungen gespeichert und beim Schließen des Fensters
-
 - **Erinnerungen weben:** Mneme hat jetzt einen Zweck. Im Archiv kauft man damit dauerhafte Stufen für Angriff, Lebenspunkte, Partikel pro Klick und Clan-Ertrag
 - **Verewigung (Prestige):** Ab Boss 20 setzt die Verewigung Partikel, Mneme, Klickkraft, Archivstufe, Weben und Bibliothek zurück und gibt Ewige Mneme (+10 % Ertrag, +5 % Kampfkraft je Stück). Held, Ausrüstung, Chronik, Kodex und Erfolge bleiben
 - **Ausrüstung aufwerten:** Die Schmiede kann angelegte Gegenstände mit Gedächtnisstaub verstärken
-- Spielstand speichert den neuen Fortschritt (Weben, Verewigungen, Kodex-Deutungen, Expeditionen); alte Spielstände laden ohne Migration
+- Spielstand speichert den neuen Fortschritt (Weben, Verewigungen, Kodex-Deutungen, Expeditionen); Spielstände aus 0.4.0 bis 0.4.2 laden unverändert weiter (Held, Ausrüstung, Talente, Clan und Bossfortschritt bleiben; ein Regressionstest prüft einen echten 0.4.2-Spielstand)
 
 ### Fixed
 

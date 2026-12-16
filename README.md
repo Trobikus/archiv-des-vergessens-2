@@ -13,7 +13,7 @@
 | | |
 |---|---|
 | **Studio** | [Grimoire Interactive](https://grimoire-interactive.de/) |
-| **Version** | `0.4.2-alpha` · [![release](https://img.shields.io/github/v/release/Trobikus/archiv-des-vergessens-2?include_prereleases&sort=semver&label=release)](https://github.com/Trobikus/archiv-des-vergessens-2/releases/latest) [![tag](https://img.shields.io/github/v/tag/Trobikus/archiv-des-vergessens-2?sort=semver&label=tag)](https://github.com/Trobikus/archiv-des-vergessens-2/tags) [![ci](https://img.shields.io/github/actions/workflow/status/Trobikus/archiv-des-vergessens-2/ci.yml?label=ci)](https://github.com/Trobikus/archiv-des-vergessens-2/actions/workflows/ci.yml) |
+| **Version** | `0.4.3-alpha` · [![release](https://img.shields.io/github/v/release/Trobikus/archiv-des-vergessens-2?include_prereleases&sort=semver&label=release)](https://github.com/Trobikus/archiv-des-vergessens-2/releases/latest) [![tag](https://img.shields.io/github/v/tag/Trobikus/archiv-des-vergessens-2?sort=semver&label=tag)](https://github.com/Trobikus/archiv-des-vergessens-2/tags) [![ci](https://img.shields.io/github/actions/workflow/status/Trobikus/archiv-des-vergessens-2/ci.yml?label=ci)](https://github.com/Trobikus/archiv-des-vergessens-2/actions/workflows/ci.yml) |
 | **Stack** | TypeScript strict · Preact · Vite 7 · Tauri 2 |
 | **Modus** | **Singleplayer, komplett offline** — kein Server, keine Accounts, kein Cloud-Sync |
 | **Sprachen** | Deutsch · English (im Spiel umschaltbar) |
@@ -223,7 +223,7 @@ npm run clippy:launcher # Rust-Lint Launcher
 | **7** Social / Live | ➡️ entfernt | NPC-Clan blieb — läuft lokal |
 | **8** Release-Meilenstein | ✅ | Perf, a11y, Patch Notes, Release-Pipeline |
 
-**Produktstatus:** frühe Alpha (`0.4.2-alpha`) — Playtest, Feinschliff, Inhalte.  
+**Produktstatus:** frühe Alpha (`0.4.3-alpha`) — Playtest, Feinschliff, Inhalte.  
 **Nächste Richtung:** die Systeme der Studio-Site (siehe Golden Goal oben) konsequent ausbauen.
 
 Checklisten: [Parity](docs/parity-checklist.md) · [Playtest](docs/playtest-checklist.md) · [a11y](docs/a11y-checklist.md)

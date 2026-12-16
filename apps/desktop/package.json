@@ -1,6 +1,6 @@
 {
   "name": "@adv/desktop",
-  "version": "0.4.2-alpha",
+  "version": "0.4.3-alpha",
   "private": true,
   "description": "Tauri 2 desktop shell for Archiv des Vergessens",
   "scripts": {

@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "savedAt": 1797437530346,
+  "payload": {
+    "resources": {
+      "particles": "48942",
+      "totalParticles": "50000",
+      "mnemeFragmente": "300",
+      "totalMnemeFragmente": "300",
+      "ewigeMneme": "0",
+      "relics": "0",
+      "totalRelics": "0",
+      "artifacts": "0",
+      "memoryDust": "0",
+      "catalyst": "0"
+    },
+    "idleGenerators": {
+      "gedankenArchiv": {
+        "level": 0,
+        "baseCost": 10,
+        "costMultiplier": 1.15,
+        "baseYield": 1,
+        "upgrades": {
+          "focusBonus": 0
+        }
+      }
+    },
+    "gather": {
+      "clickPowerLevel": 6
+    },
+    "hero": {
+      "id": "hero_1",
+      "name": "Veteran",
+      "title": "Krieger des Lichts",
+      "avatar": "light_warrior",
+      "created": true,
+      "level": 17,
+      "experience": 719,
+      "expToNext": 901,
+      "baseStats": {
+        "attack": 5,
+        "defense": 3,
+        "agility": 4,
+        "stamina": 6
+      },
+      "spentStats": {
+        "attack": 0,
+        "defense": 0,
+        "agility": 0,
+        "stamina": 0
+      },
+      "unspentStatPoints": 48,
+      "equipment": {
+        "weapon": {
+          "id": "w1",
+          "name": "Test weapon",
+          "slot": "weapon",
+          "rarity": "rare",
+          "level": 5,
+          "stats": {
+            "attack": 2,
+            "defense": 2,
+            "agility": 2,
+            "stamina": 2
+          }
+        },
+        "shield": null,
+        "helmet": null,
+        "shoulders": null,
+        "armor": null,
+        "gloves": null,
+        "belt": null,
+        "boots": null,
+        "amulet": null,
+        "ring": {
+          "id": "r1",
+          "name": "Test ring",
+          "slot": "ring",
+          "rarity": "epic",
+          "level": 5,
+          "stats": {
+            "attack": 2,
+            "defense": 2,
+            "agility": 2,
+            "stamina": 2
+          }
+        },
+        "ring2": {
+          "id": "r2",
+          "name": "Test ring",
+          "slot": "ring",
+          "rarity": "rare",
+          "level": 5,
+          "stats": {
+            "attack": 2,
+            "defense": 2,
+            "agility": 2,
+            "stamina": 2
+          }
+        }
+      },
+      "inventory": {
+        "equipment": [
+          {
+            "id": "i1",
+            "name": "Test boots",
+            "slot": "boots",
+            "rarity": "common",
+            "level": 5,
+            "stats": {
+              "attack": 2,
+              "defense": 2,
+              "agility": 2,
+              "stamina": 2
+            }
+          },
+          {
+            "id": "i2",
+            "name": "Test amulet",
+            "slot": "amulet",
+            "rarity": "legendary",
+            "level": 5,
+            "stats": {
+              "attack": 2,
+              "defense": 2,
+              "agility": 2,
+              "stamina": 2
+            }
+          }
+        ]
+      },
+      "prestige": {
+        "bossProgress": 7,
+        "defeatedBosses": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "unlockedSkills": []
+    },
+    "story": {
+      "storyFightsIntroSeen": false,
+      "selectedChapter": 1
+    },
+    "settings": {
+      "locale": "de",
+      "particlesEnabled": true,
+      "floatingTextEnabled": true,
+      "audioEnabled": true,
+      "autosaveMs": 15000
+    },
+    "quests": {
+      "mainIndex": 0,
+      "daily": {
+        "date": "2026-12-16",
+        "gatherClicks": 0,
+        "expeditions": 0,
+        "craftedItems": 0,
+        "claimed": [],
+        "lastClaimDate": "",
+        "streak": 0,
+        "currentBoost": null,
+        "boostUntil": 0
+      }
+    },
+    "achievements": {
+      "progress": {}
+    },
+    "forge": {
+      "craftedCount": 0
+    },
+    "crafting": {
+      "level": 1,
+      "exp": 0,
+      "expToNext": 100,
+      "unlockedRecipes": []
+    },
+    "library": {
+      "upgrades": {
+        "gather_boost": 0,
+        "clan_boost": 0,
+        "forge_discount": 0
+      }
+    },
+    "talents": {
+      "points": 0,
+      "allocatedNodeIds": [
+        "start_0",
+        "str_1",
+        "str_2",
+        "str_crit_1"
+      ]
+    },
+    "challenges": {
+      "active": null,
+      "completed": [],
+      "pacifistUnlocked": false,
+      "droughtBonus": false
+    },
+    "codex": {
+      "unlockedIds": [],
+      "decryptedLoreIds": []
+    },
+    "storyBranch": {
+      "currentNode": null,
+      "flags": {},
+      "visited": [],
+      "history": [],
+      "endingReached": null
+    },
+    "relicHunt": {
+      "cooldownEnd": 0
+    },
+    "accountVault": {
+      "particles": "0",
+      "relics": "0",
+      "artifacts": "0",
+      "memoryDust": "0",
+      "items": []
+    },
+    "tutorial": {
+      "step": 0,
+      "finished": false,
+      "activeGuide": null,
+      "completedGuides": []
+    },
+    "clan": {
+      "members": [
+        {
+          "id": 1,
+          "name": "Aurelia Runenmeister",
+          "role": "collector",
+          "level": 1,
+          "experience": 0,
+          "progress": 0,
+          "expToNextLevel": 50,
+          "baseCollectRate": 2
+        },
+        {
+          "id": 2,
+          "name": "Jace Seelenwächter",
+          "role": "collector",
+          "level": 1,
+          "experience": 0,
+          "progress": 0,
+          "expToNextLevel": 50,
+          "baseCollectRate": 2
+        }
+      ],
+      "nextId": 3,
+      "expeditionStatus": {},
+      "raid": {
+        "active": false,
+        "members": [],
+        "durationSeconds": 0,
+        "maxDuration": 3600,
+        "lastRaidTime": 0,
+        "rewardClaimed": false
+      }
+    },
+    "meta": {
+      "lastActiveAt": 1797437530346
+    }
+  }
+}
