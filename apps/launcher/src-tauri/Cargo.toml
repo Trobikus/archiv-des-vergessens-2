@@ -16,7 +16,7 @@ reqwest = { version = "0.12", default-features = false, features = ["json", "str
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 futures-util = "0.3"
 zip = "9"
-dirs = "5.0"
+dirs = "7.0"
 ed25519-dalek = "3"
 hex = "0.4.3"
 rfd = "0.15"
