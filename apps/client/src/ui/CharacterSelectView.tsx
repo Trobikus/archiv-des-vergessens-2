@@ -3,6 +3,8 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 
 import type { GameSession } from "../services/game-session";
+import { HeroStage } from "./hero-stage/HeroStage";
+import { isHeroClassId } from "./hero-stage/hero-models";
 import { useStore } from "./useStore";
 
 type Props = {
@@ -73,6 +75,7 @@ export function CharacterSelectView({
   const [classId, setClassId] = useState<HeroClassId>("archive_keeper");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [gestureKey, setGestureKey] = useState(0);
 
   useEffect(() => {
     setSelected(hasHero);
@@ -139,6 +142,7 @@ export function CharacterSelectView({
         setMode("roster");
         setSelected(true);
         setName("");
+        setGestureKey((key) => key + 1);
       });
   };
 
@@ -193,76 +197,85 @@ export function CharacterSelectView({
       <div class="char-select__stage">
         <section class="char-select__preview">
           {mode === "create" ? (
-            <form
-              class="char-select__create glass-panel"
-              data-testid="char-create-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                createHero();
-              }}
-            >
-              <h2 class="cinzel text-gold">{t("charSelect.create")}</h2>
-              <PlaceholderFigure classId={classId} empty={false} />
-              <label class="char-select__field">
-                <span class="cinzel text-gold">{t("charSelect.nameLabel")}</span>
-                <input
-                  id="hero-name"
-                  class="form-input"
-                  data-testid="hero-name"
-                  maxlength={20}
-                  required
-                  autoFocus
-                  disabled={busy}
-                  value={name}
-                  onInput={(event) => {
-                    setName((event.target as HTMLInputElement).value);
-                  }}
-                />
-              </label>
-              <p class="char-select__label cinzel text-gold">
-                {t("charSelect.classLabel")}
-              </p>
-              <div class="char-select__classes" role="listbox">
-                {HERO_CLASSES.map((klass) => {
-                  const label =
-                    locale === "en" ? klass.titleEn : klass.titleDe;
-                  const active = classId === klass.id;
-                  return (
-                    <button
-                      key={klass.id}
-                      type="button"
-                      role="option"
-                      aria-selected={active}
-                      class={
-                        active ? "select__class is-active" : "select__class"
-                      }
-                      data-testid={`hero-class-${klass.id}`}
-                      disabled={busy}
-                      onClick={() => {
-                        setClassId(klass.id);
-                      }}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-              {error !== null ? (
-                <p class="select__error" data-testid="char-create-error">
-                  {error}
-                </p>
-              ) : null}
-              <button
-                type="submit"
-                class="glass-btn primary"
-                data-testid="create-hero"
-                disabled={busy}
+            <div class="char-select__creator">
+              <HeroStage
+                classId={classId}
+                gestureKey={0}
+                ariaLabel={classLabel(classId, locale)}
+                fallback={<PlaceholderFigure classId={classId} empty={false} />}
+              />
+              <form
+                class="char-select__create glass-panel"
+                data-testid="char-create-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  createHero();
+                }}
               >
-                {busy
-                  ? t("charSelect.creating")
-                  : t("charSelect.confirmCreate")}
-              </button>
-            </form>
+                <h2 class="cinzel text-gold">{t("charSelect.create")}</h2>
+                <label class="char-select__field">
+                  <span class="cinzel text-gold">
+                    {t("charSelect.nameLabel")}
+                  </span>
+                  <input
+                    id="hero-name"
+                    class="form-input"
+                    data-testid="hero-name"
+                    maxlength={20}
+                    required
+                    autoFocus
+                    disabled={busy}
+                    value={name}
+                    onInput={(event) => {
+                      setName((event.target as HTMLInputElement).value);
+                    }}
+                  />
+                </label>
+                <p class="char-select__label cinzel text-gold">
+                  {t("charSelect.classLabel")}
+                </p>
+                <div class="char-select__classes" role="listbox">
+                  {HERO_CLASSES.map((klass) => {
+                    const label =
+                      locale === "en" ? klass.titleEn : klass.titleDe;
+                    const active = classId === klass.id;
+                    return (
+                      <button
+                        key={klass.id}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        class={
+                          active ? "select__class is-active" : "select__class"
+                        }
+                        data-testid={`hero-class-${klass.id}`}
+                        disabled={busy}
+                        onClick={() => {
+                          setClassId(klass.id);
+                        }}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+                {error !== null ? (
+                  <p class="select__error" data-testid="char-create-error">
+                    {error}
+                  </p>
+                ) : null}
+                <button
+                  type="submit"
+                  class="glass-btn primary"
+                  data-testid="create-hero"
+                  disabled={busy}
+                >
+                  {busy
+                    ? t("charSelect.creating")
+                    : t("charSelect.confirmCreate")}
+                </button>
+              </form>
+            </div>
           ) : (
             <div
               class={
@@ -274,10 +287,21 @@ export function CharacterSelectView({
                 hasHero && selected ? "char-preview" : "char-preview-empty"
               }
             >
-              <PlaceholderFigure
-                classId={hasHero && selected ? hero.avatar : "archive_keeper"}
-                empty={!hasHero || !selected}
-              />
+              {hasHero && selected && isHeroClassId(hero.avatar) ? (
+                <HeroStage
+                  classId={hero.avatar}
+                  gestureKey={gestureKey}
+                  ariaLabel={`${hero.name}, ${classLabel(hero.avatar, locale)}`}
+                  fallback={
+                    <PlaceholderFigure classId={hero.avatar} empty={false} />
+                  }
+                />
+              ) : (
+                <PlaceholderFigure
+                  classId={hasHero && selected ? hero.avatar : "archive_keeper"}
+                  empty={!hasHero || !selected}
+                />
+              )}
               {!hasHero || !selected ? (
                 <p class="text-muted char-select__hint">
                   {t("charSelect.previewEmpty")}
@@ -287,10 +311,7 @@ export function CharacterSelectView({
           )}
         </section>
 
-        <aside
-          class="char-select__list"
-          aria-label={t("charSelect.title")}
-        >
+        <aside class="char-select__list" aria-label={t("charSelect.title")}>
           <p class="char-select__list-heading cinzel text-gold">
             {t("charSelect.title")}
           </p>
@@ -309,6 +330,7 @@ export function CharacterSelectView({
                 if (hasHero) {
                   setSelected(true);
                   setMode("roster");
+                  setGestureKey((key) => key + 1);
                 }
               }}
             >

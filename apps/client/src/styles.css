@@ -944,6 +944,57 @@
   background: linear-gradient(180deg, rgba(197, 160, 89, 0.35), rgba(58, 122, 69, 0.25), rgba(8, 8, 12, 0.95));
 }
 
+/* 3D hero pedestal (HeroStage, three.js loaded lazily) */
+.hero-stage {
+  position: relative;
+  width: min(440px, 42vw);
+  height: min(620px, 66vh);
+  display: grid;
+  place-items: end center;
+}
+
+.hero-stage__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hero-stage__canvas:active {
+  cursor: grabbing;
+}
+
+.hero-stage.is-ready .hero-stage__canvas {
+  opacity: 1;
+}
+
+.hero-stage__fallback {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  place-items: end center;
+}
+
+.char-select__creator {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1000px;
+  min-height: 0;
+  animation: fadeInEffect 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.char-select__creator .hero-stage {
+  justify-self: center;
+}
+
 .char-select__create {
   width: min(420px, 100%);
   display: grid;

@@ -38,7 +38,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src 'self' ws: wss: http: https:; img-src 'self' data: https:; script-src 'self' 'unsafe-inline';"
+      "csp": "default-src 'self'; connect-src 'self' ws: wss: http: https:; img-src 'self' data: blob: https:; script-src 'self' 'unsafe-inline';"
     }
   },
   "bundle": {

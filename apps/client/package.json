@@ -14,10 +14,12 @@
     "@adv/core": "*",
     "@adv/protocol": "*",
     "@adv/sim": "*",
-    "preact": "^10.26.9"
+    "preact": "^10.26.9",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.2",
+    "@types/three": "^0.187.0",
     "vite": "^7.0.6"
   }
 }
