@@ -14,7 +14,7 @@ describe("story bosses", () => {
       hp: 44,
       attack: 6,
       defense: 2,
-      reward: { exp: 22, items: [] },
+      reward: { exp: 22, particles: 27, artifacts: 0, items: [] },
     });
     expect(bosses[4]).toMatchObject({
       id: 5,

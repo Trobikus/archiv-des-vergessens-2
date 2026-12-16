@@ -6,20 +6,14 @@ type Props = {
   readonly session: GameSession;
 };
 
-export function AchievementPanel({ session }: Props) {
+/** Daily login reward with streak; shown on the missions page. */
+export function DailyLoginCard({ session }: Props) {
   useStore(session.store);
-  const achievements = session.achievements.getAchievements();
   const streak = session.dailyRewards.getStreak();
   const canClaimDaily = session.dailyRewards.canClaimToday();
-
   return (
-    <section class="hub-panel" data-testid="achievement-panel">
-      <h2 class="game__heading">
-        {session.i18n.translate("hub.achievements")}
-      </h2>
-
       <article class="hub-card hub-card--daily">
-        <p class="hub-card__title">{session.i18n.translate("hub.daily")}</p>
+        <p class="hub-card__title">{session.i18n.translate("achievements.dailyLogin")}</p>
         <p class="game__meta">
           <Tip
             title={session.i18n.translate("achievements.streak")}
@@ -42,6 +36,19 @@ export function AchievementPanel({ session }: Props) {
             : session.i18n.translate("achievements.dailyClaimed")}
         </button>
       </article>
+  );
+}
+
+export function AchievementPanel({ session }: Props) {
+  useStore(session.store);
+  const achievements = session.achievements.getAchievements();
+
+  return (
+    <section class="hub-panel" data-testid="achievement-panel">
+      <h2 class="game__heading">
+        {session.i18n.translate("hub.achievements")}
+      </h2>
+
 
       <ul class="hub-list">
         {achievements.map((ach) => (

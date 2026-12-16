@@ -121,8 +121,14 @@ export type BattleState = {
   readonly activeEffects: {
     readonly shieldAmount: number;
     readonly isEnraged: boolean;
+    /** Boss attacks so far; every HEAVY_BLOW_EVERY-th hits hard. */
+    readonly bossTurn?: number;
+    /** The boss is winding up a heavy blow for its next attack. */
+    readonly windup?: boolean;
   };
   readonly floatingTexts: readonly FloatingText[];
+  /** Training fight against an already defeated boss. */
+  readonly isRepeat?: boolean;
 };
 
 export type FloatingText = {

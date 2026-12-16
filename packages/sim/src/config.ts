@@ -1,13 +1,15 @@
 /**
- * Central balancing config — values must stay word-identical to v1 `js/data/config.js`.
+ * Central balancing config. Started word-identical to v1 `js/data/config.js`;
+ * the v2 balancing pass (ADR 0004) deliberately changed the click curve.
  */
 export const CONFIG = {
   GATHER: {
     BASE_AMOUNT: 1,
     UPGRADE_BASE_COST: 50,
     UPGRADE_COST_MULT: 1.5,
-    POWER_MULT: 2,
-    COOLDOWN_MS: 40,
+    /** v2: gentle growth on top of the linear term (v1 doubled per level). */
+    POWER_MULT: 1.12,
+    COOLDOWN_MS: 100,
   },
   RELIC_HUNT: {
     COST: 25,

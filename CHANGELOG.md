@@ -7,7 +7,22 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Balancing v2** (bewusst weg von den v1-Zahlen, siehe `docs/adr/0004-balancing-v2.md`): Klickkraft wächst langsamer als ihre Kosten, Clan-Mitglieder bringen dreimal so viele Partikel, Bosse wachsen pro Kapitel nur noch ×1,35 Leben und ×1,25 Angriff
+- **Klassen wirken:** eigene Startwerte und ein Dauerbonus je Klasse (Krieger Leben und Rüstung, Erzmagier Zauberschaden und Abklingzeit, Schattenläufer Krit und Zweitschlag, Hüter Partikel, Mneme und Clan). Die Charaktererstellung zeigt Beschreibung, Bonus und Startwerte
+- **Talentbaum** als echter Baum mit Verbindungen, Zweigfarben und Detailkarte mit Werten, Kosten und Voraussetzung
+- **Kämpfe:** jeder erste Sieg bringt Partikel, Zwischen- und Kapitelbosse auch Artefakte für die Schmiede. Beweglichkeit gibt Chance auf einen Zweitschlag. Jeder sechste Bossangriff ist ein angekündigter schwerer Schlag
+- Gegner tragen pro Kapitel feste Namen; die Chronik zeigt den Kapitelfortschritt
+- Die Tagesbelohnung steht jetzt bei den Missionen
+- Zerlegen geht für alle Seltenheiten, mit Staubangabe und Rückfrage bei seltenen Stücken
+- Der zweite Ringplatz ist jetzt wirklich die Belohnung der Anomalie Pazifist; leere Ausrüstungsplätze sagen, woher die Ausrüstung kommt
+- „Spielen" steht unter der Figur; das Account-Lager ist ausgeblendet, bis es mehrere Charaktere gibt; im Archiv gibt es nur noch einen Sammeln-Knopf
+
 ### Added
+
+- **Trainingskämpfe:** besiegte Gegner erneut bekämpfen, für halbe Erfahrung und Partikel
+- Fortschritt wird kurz nach Käufen, Siegen und Belohnungen gespeichert und beim Schließen des Fensters
 
 - **Erinnerungen weben:** Mneme hat jetzt einen Zweck. Im Archiv kauft man damit dauerhafte Stufen für Angriff, Lebenspunkte, Partikel pro Klick und Clan-Ertrag
 - **Verewigung (Prestige):** Ab Boss 20 setzt die Verewigung Partikel, Mneme, Klickkraft, Archivstufe, Weben und Bibliothek zurück und gibt Ewige Mneme (+10 % Ertrag, +5 % Kampfkraft je Stück). Held, Ausrüstung, Chronik, Kodex und Erfolge bleiben

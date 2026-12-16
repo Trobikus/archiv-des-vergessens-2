@@ -193,6 +193,7 @@ export function createGameSession(
   const story = createStoryService(store, hero, {
     eventBus,
     combatAnalytics,
+    resources,
   });
   const storyBranch = createStoryBranchService(store, eventBus, hero);
   const dialog = createDialogService(eventBus);
@@ -209,11 +210,37 @@ export function createGameSession(
   };
   eventBus.subscribe("story:bossDefeated", syncTalents);
   eventBus.subscribe("relicHunt:result", syncTalents);
-  // Purchases are saved right away instead of waiting for the autosave.
-  for (const evt of ["archive:prestige", "archive:woven", "forge:crafted"]) {
-    eventBus.subscribe(evt, () => {
+  // Progress and purchases are saved shortly after they happen instead of
+  // waiting up to 15 s for the autosave (a quick close lost upgrades).
+  let saveSoonTimer: ReturnType<typeof setTimeout> | null = null;
+  const saveSoon = (): void => {
+    if (saveSoonTimer !== null) {
+      return;
+    }
+    saveSoonTimer = setTimeout(() => {
+      saveSoonTimer = null;
       void saveNow();
-    });
+    }, 800);
+  };
+  for (const evt of [
+    "archive:prestige",
+    "archive:woven",
+    "forge:crafted",
+    "forge:upgraded",
+    "forge:salvaged",
+    "library:upgraded",
+    "clan:memberRecruited",
+    "clan:memberDismissed",
+    "story:bossDefeated",
+    "quest:completed",
+    "achievement:claimed",
+    "daily:claimed",
+    "challenge:started",
+    "challenge:completed",
+    "expedition:started",
+    "expedition:complete",
+  ]) {
+    eventBus.subscribe(evt, saveSoon);
   }
   const saves = createSaveStore(storage);
 
@@ -222,6 +249,7 @@ export function createGameSession(
   let autosaveTimer: ReturnType<typeof setInterval> | null = null;
   let destroyed = false;
   let onVisibility: (() => void) | null = null;
+  let onPageHide: (() => void) | null = null;
 
   const setVisualDegraded = (degraded: boolean): void => {
     store.setState((prev) => {
@@ -415,6 +443,10 @@ export function createGameSession(
           ticker.start();
         };
         document.addEventListener("visibilitychange", onVisibility);
+        onPageHide = () => {
+          void saveNow();
+        };
+        window.addEventListener("pagehide", onPageHide);
       }
 
       const settingsAutosave = store.getState().settings.autosaveMs;
@@ -483,6 +515,14 @@ export function createGameSession(
       if (onVisibility !== null && typeof document !== "undefined") {
         document.removeEventListener("visibilitychange", onVisibility);
         onVisibility = null;
+      }
+      if (onPageHide !== null && typeof window !== "undefined") {
+        window.removeEventListener("pagehide", onPageHide);
+        onPageHide = null;
+      }
+      if (saveSoonTimer !== null) {
+        clearTimeout(saveSoonTimer);
+        saveSoonTimer = null;
       }
       ticker?.destroy();
       ticker = null;

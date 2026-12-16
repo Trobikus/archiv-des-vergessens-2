@@ -29,8 +29,9 @@ describe("applyClick", () => {
 describe("gatherClickGain", () => {
   it("uses CONFIG.GATHER power curve", () => {
     expect(gatherClickGain(0)).toBe(CONFIG.GATHER.BASE_AMOUNT);
-    expect(gatherClickGain(2, 3)).toBe(
+    expect(gatherClickGain(2, 3)).toBeCloseTo(
       CONFIG.GATHER.BASE_AMOUNT *
+        3 *
         CONFIG.GATHER.POWER_MULT *
         CONFIG.GATHER.POWER_MULT *
         3,

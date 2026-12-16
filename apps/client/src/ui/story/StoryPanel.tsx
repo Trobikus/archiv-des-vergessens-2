@@ -60,6 +60,8 @@ export function StoryPanel({ session }: Props) {
   const chapters = Array.from({ length: 10 }, (_, index) => index + 1);
   const currentChapter = current?.chapter ?? 11;
   const focusBoss = currentInView ? current : null;
+  const defeated = state.hero.prestige.defeatedBosses;
+  const chapterDone = bosses.filter((boss) => defeated.includes(boss.id)).length;
 
   return (
     <section class="panel chronicle" data-testid="story-panel">
@@ -67,8 +69,12 @@ export function StoryPanel({ session }: Props) {
         title={t("hub.story")}
         aside={
           <>
-            <span>
-              {regionName} · {t("map.chapterLabel").replace("{chapter}", String(chapter))}
+            <span>{regionName}</span>
+            <span data-testid="chapter-progress">
+              {t("story.chapterDone")
+                .replace("{chapter}", String(chapter))
+                .replace("{done}", String(chapterDone))
+                .replace("{total}", String(bosses.length))}
             </span>
             <span>
               {t("map.journeyProgress")
@@ -130,6 +136,16 @@ export function StoryPanel({ session }: Props) {
         <section class="ui-section">
           {battle !== null ? (
             <div class="battle chronicle__battle" data-testid="battle-hud">
+              {battle.isRepeat === true ? (
+                <p class="game__meta" data-testid="training-hint">
+                  {t("story.trainingHint")}
+                </p>
+              ) : null}
+              {battle.activeEffects.windup === true ? (
+                <p class="chronicle__windup" role="alert" data-testid="boss-windup">
+                  {t("story.windup")}
+                </p>
+              ) : null}
               {progress === 0 ? (
                 <p class="game__meta" data-testid="combat-auto-hint">
                   {t("story.combatAutoHint")}
@@ -256,11 +272,23 @@ export function StoryPanel({ session }: Props) {
                     <span class="ui-tile__label">{t("hero.xp")}</span>
                     <span class="ui-tile__value">+{formatAmount(focusBoss.reward.exp)}</span>
                   </div>
+                  <div class="ui-tile">
+                    <span class="ui-tile__label">{t("resource.particles")}</span>
+                    <span class="ui-tile__value">
+                      +{formatAmount(focusBoss.reward.particles)}
+                    </span>
+                  </div>
                 </div>
               ) : null}
-              {focusBoss !== null && focusBoss.reward.items.length > 0 ? (
-                <p class="chronicle__loot">
-                  {focusBoss.reward.items.join(" · ")}
+              {focusBoss !== null &&
+              (focusBoss.reward.items.length > 0 || focusBoss.reward.artifacts > 0) ? (
+                <p class="chronicle__loot" data-testid="boss-loot">
+                  {[
+                    ...(focusBoss.reward.artifacts > 0
+                      ? [`${String(focusBoss.reward.artifacts)} ${t("resource.artifacts")}`]
+                      : []),
+                    ...focusBoss.reward.items,
+                  ].join(" · ")}
                 </p>
               ) : null}
               <div class="game__actions">
@@ -308,7 +336,8 @@ export function StoryPanel({ session }: Props) {
           </h3>
           <ol class="chronicle__roster" data-testid="boss-list">
             {bosses.map((boss, index) => {
-              const defeated = state.hero.prestige.defeatedBosses.includes(boss.id);
+              const isDefeated = defeated.includes(boss.id);
+              const repeat = session.story.getRepeatReward(boss);
               const isCurrent = current?.id === boss.id;
               const fight = index + 1;
               return (
@@ -317,7 +346,7 @@ export function StoryPanel({ session }: Props) {
                   class={
                     isCurrent
                       ? "chronicle__boss is-current"
-                      : defeated
+                      : isDefeated
                         ? "chronicle__boss is-defeated"
                         : "chronicle__boss"
                   }
@@ -331,9 +360,32 @@ export function StoryPanel({ session }: Props) {
                       </span>
                     ) : null}
                   </span>
-                  <span class="chronicle__boss-state" aria-hidden="true">
-                    {defeated ? "✓" : isCurrent ? "◆" : ""}
-                  </span>
+                  {isDefeated ? (
+                    <Tip
+                      className="chronicle__train-tip"
+                      title={t("story.train")}
+                      text={t("story.trainTip")
+                        .replace("{exp}", formatAmount(repeat.exp))
+                        .replace("{particles}", formatAmount(repeat.particles))}
+                    >
+                      <button
+                        type="button"
+                        class="chronicle__train"
+                        data-testid={`train-${String(boss.id)}`}
+                        disabled={state.story.battleInProgress}
+                        aria-label={`${t("story.train")}: ${boss.name}`}
+                        onClick={() => {
+                          session.story.startBossFight(boss.id);
+                        }}
+                      >
+                        ↻
+                      </button>
+                    </Tip>
+                  ) : (
+                    <span class="chronicle__boss-state" aria-hidden="true">
+                      {isCurrent ? "◆" : ""}
+                    </span>
+                  )}
                 </li>
               );
             })}

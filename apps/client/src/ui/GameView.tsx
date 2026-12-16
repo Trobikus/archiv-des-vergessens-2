@@ -21,7 +21,6 @@ import { SkillTreePanel } from "./skilltree/SkillTreePanel";
 import { StoryPanel } from "./story/StoryPanel";
 import { Tip, TipBubble } from "./Tip";
 import { useStore } from "./useStore";
-import { VaultPanel } from "./vault/VaultPanel";
 
 /** Ornate compass seal for cinematic brand mark (inline SVG, mock-faithful). */
 function BrandSeal() {
@@ -140,7 +139,7 @@ type CategoryId =
 /** Scene keys matching `public/scenes/` art (Phase M1). */
 type SceneId = "archiv";
 
-type HeroNavId = HeroSubTab | "skilltree" | "vault";
+type HeroNavId = HeroSubTab | "skilltree";
 type StoryNavId = "fights" | "challenges" | "analytics";
 type MissionsNavId = "map" | "quests" | "achievements";
 type WorkshopNavId = "forge" | "crafting" | "library";
@@ -457,7 +456,7 @@ export function GameView({ session }: Props) {
                 "tab-skilltree",
                 "skilltree.pointsTip",
               ],
-              ["vault", "hub.vault", "tab-vault", "hub.vaultDesc"],
+              // The shared vault returns once there are several characters.
             ] as const
           ).map(([id, key, testId, tipKey]) =>
             tipKey === null ? (
@@ -714,9 +713,6 @@ export function GameView({ session }: Props) {
             ) : null}
             {category === "hero" && heroNav === "skilltree" ? (
               <SkillTreePanel session={session} />
-            ) : null}
-            {category === "hero" && heroNav === "vault" ? (
-              <VaultPanel session={session} />
             ) : null}
 
             {category === "story" && storyNav === "fights" ? (
@@ -1103,17 +1099,20 @@ export function GameView({ session }: Props) {
             <kbd>Esc</kbd>
             <span>{t("common.back")}</span>
           </button>
-          <button
-            type="button"
-            class="game__hotkey game__hotkey--primary"
-            data-testid="hotkey-start"
-            onClick={() => {
-              session.gather.gather();
-            }}
-          >
-            <kbd>R</kbd>
-            <span>{t("archiv.gather")}</span>
-          </button>
+          {category !== "archiv" ? (
+            // The archive has its own gather button; elsewhere R stays at hand.
+            <button
+              type="button"
+              class="game__hotkey game__hotkey--primary"
+              data-testid="hotkey-start"
+              onClick={() => {
+                session.gather.gather();
+              }}
+            >
+              <kbd>R</kbd>
+              <span>{t("archiv.gather")}</span>
+            </button>
+          ) : null}
           <button
             type="button"
             class="game__hotkey"

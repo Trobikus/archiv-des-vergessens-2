@@ -1,4 +1,4 @@
-import type { I18nKey } from "@adv/content";
+import { getHeroClass, type I18nKey } from "@adv/content";
 import type { StatKey } from "@adv/sim";
 
 import type { GameSession } from "../../services/game-session";
@@ -57,6 +57,15 @@ const RARITY_LABEL_KEY: Record<
 };
 
 type SlotId = keyof EquipmentState;
+
+/** Slots the forge crafts directly; the rest come from random recipes or loot. */
+const FORGE_SLOTS: ReadonlySet<SlotId> = new Set([
+  "weapon",
+  "armor",
+  "amulet",
+  "ring",
+  "ring2",
+]);
 
 /** Paper-doll layout: armour column, weapon hands, jewellery column. */
 const DOLL_LEFT: readonly SlotId[] = [
@@ -132,9 +141,11 @@ export function HeroPanel({ session, subTab }: Props) {
   const xpPct =
     hero.expToNext > 0 ? (hero.experience / hero.expToNext) * 100 : 0;
 
+  const ring2Locked = !state.challenges.pacifistUnlocked;
+  const heroClass = getHeroClass(hero.avatar);
   const renderSlot = (slot: SlotId) => {
     const item = hero.equipment[slot];
-    const emptyRing2Tip = slot === "ring2" && item === null;
+    const emptyRing2Tip = slot === "ring2" && item === null && ring2Locked;
     const filled = item !== null;
     return (
       <li
@@ -152,7 +163,11 @@ export function HeroPanel({ session, subTab }: Props) {
       >
         <span class="hero__slot-label">{t(SLOT_LABEL_KEY[slot])}</span>
         {item === null ? (
-          <span class="hero-slot__empty">{t("hero.empty")}</span>
+          <span class="hero-slot__empty">
+            {emptyRing2Tip
+              ? t("hero.slotLocked")
+              : t(FORGE_SLOTS.has(slot) ? "hero.emptyForge" : "hero.emptyLoot")}
+          </span>
         ) : (
           <span class={`hero__item-name rarity--${item.rarity}`}>
             {item.name}
@@ -194,6 +209,14 @@ export function HeroPanel({ session, subTab }: Props) {
         <div class="hero-sheet__id">
           <h2 class="hero-sheet__name">{hero.name}</h2>
           <p class="hero-sheet__title">{hero.title}</p>
+          {heroClass !== undefined ? (
+            <p class="hero-sheet__perks" data-testid="hero-class-perks">
+              {(state.settings.locale === "en"
+                ? heroClass.perksEn
+                : heroClass.perksDe
+              ).join(" · ")}
+            </p>
+          ) : null}
         </div>
         <div class="hero-sheet__xp">
           <p class="hero-sheet__xp-label">

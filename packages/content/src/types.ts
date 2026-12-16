@@ -31,6 +31,10 @@ export type ItemTemplate = {
 
 export type BossReward = {
   readonly exp: number;
+  /** Particles for the first victory (repeat fights pay half). */
+  readonly particles: number;
+  /** Artefacts for the first victory over a mid or end boss (forge material). */
+  readonly artifacts: number;
   readonly items: readonly string[];
 };
 
@@ -75,11 +79,38 @@ export type HeroClassId =
   | "shadow_runner"
   | "archive_keeper";
 
+/** Permanent class bonuses; multipliers are factors, `*Add` are fractions. */
+export type HeroClassBonus = {
+  readonly maxHpMult?: number;
+  readonly defenseMult?: number;
+  readonly damageMult?: number;
+  readonly spellDamageMult?: number;
+  readonly cooldownMult?: number;
+  readonly critChanceAdd?: number;
+  readonly extraAttackAdd?: number;
+  readonly clickMult?: number;
+  readonly mnemeMult?: number;
+  readonly clanMult?: number;
+};
+
 export type HeroClassOption = {
   readonly id: HeroClassId;
   readonly titleDe: string;
   readonly titleEn: string;
   readonly avatar: string;
+  /** Start attributes for a new hero of this class. */
+  readonly baseStats: {
+    readonly attack: number;
+    readonly defense: number;
+    readonly agility: number;
+    readonly stamina: number;
+  };
+  readonly bonus: HeroClassBonus;
+  readonly descDe: string;
+  readonly descEn: string;
+  /** Short perk lines shown in the class picker. */
+  readonly perksDe: readonly string[];
+  readonly perksEn: readonly string[];
 };
 
 export type QuestReward = Partial<

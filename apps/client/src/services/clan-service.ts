@@ -16,6 +16,12 @@ const ROLE_BASE_RATES: Record<ClanRole, number> = {
   elder: 3.5,
 };
 
+/**
+ * v2 balancing (ADR 0004): clan members are the main passive particle
+ * source, so each cycle pays three times the v1 amount.
+ */
+export const CLAN_PARTICLE_FACTOR = 3;
+
 const ROLE_BASE_COSTS: Record<ClanRole, number> = {
   collector: 10,
   weaver: 25,
@@ -712,7 +718,7 @@ export function createClanService(
       });
 
       if (particlesToCreate > 0) {
-        resources.addParticles(particlesToCreate);
+        resources.addParticles(particlesToCreate * CLAN_PARTICLE_FACTOR);
       }
       if (relicsToCreate > 0) {
         resources.addRelics(relicsToCreate);

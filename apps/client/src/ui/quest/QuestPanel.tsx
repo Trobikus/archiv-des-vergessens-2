@@ -1,4 +1,5 @@
 import type { GameSession } from "../../services/game-session";
+import { DailyLoginCard } from "../achievement/AchievementPanel";
 import { Meter } from "../kit";
 import { useStore } from "../useStore";
 
@@ -46,6 +47,7 @@ export function QuestPanel({ session }: Props) {
       )}
 
       <h3 class="panel__sub">{session.i18n.translate("hub.daily")}</h3>
+      <DailyLoginCard session={session} />
       <ul class="hub-list">
         {dailies.map((daily) => (
           <li key={daily.id} class="hub-card hub-card--compact">

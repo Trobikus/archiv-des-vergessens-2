@@ -7,6 +7,7 @@ export {
 } from "./archive-weaving";
 export {
   BOSS_NAMES,
+  CHAPTER_FIGHT_NAMES,
   CHAPTER_BOSSES,
   generateStoryBosses,
   STORY_BOSSES,
@@ -23,7 +24,7 @@ export {
   NPCS,
 } from "./dialogs";
 export { ENCHANTMENTS, GEMS, RUNES } from "./gems-enchants";
-export { HERO_CLASSES } from "./hero-classes";
+export { getHeroClass, HERO_CLASSES } from "./hero-classes";
 export {
   assertI18nKeyParity,
   DE,
@@ -81,6 +82,7 @@ export type {
   ForgeRecipe,
   GemDefinition,
   HeroClassId,
+  HeroClassBonus,
   HeroClassOption,
   ItemRarity,
   ItemSlot,

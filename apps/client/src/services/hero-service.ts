@@ -114,6 +114,7 @@ export function createHeroService(store: Store<GameState>): HeroService {
           name: trimmed,
           title,
           avatar: klass.avatar,
+          baseStats: { ...klass.baseStats },
           created: true,
         },
         // First enter per new character starts the onboarding tutorial.
@@ -176,8 +177,10 @@ export function createHeroService(store: Store<GameState>): HeroService {
         return false;
       }
 
+      // The second ring slot is the reward of the Pazifist anomaly.
+      const ring2Open = store.getState().challenges.pacifistUnlocked;
       const slotKey =
-        item.slot === "ring" && hero.equipment.ring !== null
+        item.slot === "ring" && hero.equipment.ring !== null && ring2Open
           ? ("ring2" as const)
           : (item.slot as keyof EquipmentState);
 

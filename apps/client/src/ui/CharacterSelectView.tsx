@@ -27,6 +27,43 @@ function classLabel(avatar: string, locale: "de" | "en"): string {
   return locale === "en" ? klass.titleEn : klass.titleDe;
 }
 
+function ClassDetails({
+  classId,
+  locale,
+  statLabels,
+}: {
+  readonly classId: HeroClassId;
+  readonly locale: "de" | "en";
+  readonly statLabels: readonly [string, string, string, string];
+}) {
+  const klass = HERO_CLASSES.find((entry) => entry.id === classId);
+  if (!klass) {
+    return null;
+  }
+  const s = klass.baseStats;
+  const values = [s.attack, s.defense, s.agility, s.stamina];
+  return (
+    <div class="char-select__class-info" data-testid="class-details" aria-live="polite">
+      <p class="char-select__class-desc">
+        {locale === "en" ? klass.descEn : klass.descDe}
+      </p>
+      <ul class="char-select__perks">
+        {(locale === "en" ? klass.perksEn : klass.perksDe).map((perk) => (
+          <li key={perk}>{perk}</li>
+        ))}
+      </ul>
+      <dl class="char-select__stats">
+        {statLabels.map((label, index) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{String(values[index] ?? 0)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 function PlaceholderFigure({
   classId,
   empty,
@@ -259,6 +296,16 @@ export function CharacterSelectView({
                     );
                   })}
                 </div>
+                <ClassDetails
+                  classId={classId}
+                  locale={locale}
+                  statLabels={[
+                    t("hero.atk"),
+                    t("hero.def"),
+                    t("hero.agi"),
+                    t("hero.sta"),
+                  ]}
+                />
                 {error !== null ? (
                   <p class="select__error" data-testid="char-create-error">
                     {error}
@@ -343,9 +390,11 @@ export function CharacterSelectView({
                       {classLabel(hero.avatar, locale)}
                     </span>
                   </span>
-                  <span class="char-select__slot-loc text-muted">
-                    {hero.title}
-                  </span>
+                  {hero.title !== classLabel(hero.avatar, locale) ? (
+                    <span class="char-select__slot-loc text-muted">
+                      {hero.title}
+                    </span>
+                  ) : null}
                 </>
               ) : (
                 <span class="char-select__slot-name text-muted">

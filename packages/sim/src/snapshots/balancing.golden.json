@@ -5,8 +5,8 @@
       "BASE_AMOUNT": 1,
       "UPGRADE_BASE_COST": 50,
       "UPGRADE_COST_MULT": 1.5,
-      "POWER_MULT": 2,
-      "COOLDOWN_MS": 40
+      "POWER_MULT": 1.12,
+      "COOLDOWN_MS": 100
     },
     "RELIC_HUNT": {
       "COST": 25,
@@ -144,9 +144,9 @@
     ],
     "gatherPower": [
       1,
-      2,
-      32,
-      1024
+      2.24,
+      10.574050099200004,
+      34.164330291786335
     ]
   }
 }

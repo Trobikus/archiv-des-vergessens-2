@@ -2,6 +2,7 @@ import type { Store } from "@adv/core";
 import { CONFIG, calculateOfflineProgress, calculateYieldPerSecond } from "@adv/sim";
 
 import { computeBonuses } from "./bonuses";
+import { CLAN_PARTICLE_FACTOR } from "./clan-service";
 import type { GameState, OfflineReport } from "../state/game-state";
 import type { ResourceService } from "./resource-service";
 
@@ -53,7 +54,7 @@ function estimateClanOffline(
   }
 
   return {
-    particles: Math.floor(particles),
+    particles: Math.floor(particles * CLAN_PARTICLE_FACTOR),
     relics: Math.floor(relics),
   };
 }

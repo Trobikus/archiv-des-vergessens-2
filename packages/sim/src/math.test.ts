@@ -61,7 +61,7 @@ describe("sim math (v1 parity probes)", () => {
     expect(calculateGatherUpgradeCost(0)).toBe(CONFIG.GATHER.UPGRADE_BASE_COST);
     expect(calculateGatherPower(0)).toBe(CONFIG.GATHER.BASE_AMOUNT);
     expect(calculateGatherPower(1)).toBe(
-      CONFIG.GATHER.BASE_AMOUNT * CONFIG.GATHER.POWER_MULT,
+      CONFIG.GATHER.BASE_AMOUNT * 2 * CONFIG.GATHER.POWER_MULT,
     );
   });
 

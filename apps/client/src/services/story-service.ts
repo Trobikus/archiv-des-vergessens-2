@@ -23,6 +23,7 @@ import type {
   SpellState,
 } from "../state/game-state";
 import type { CombatAnalyticsService } from "./combat-analytics-service";
+import type { ResourceService } from "./resource-service";
 import {
   createHeroService,
   resolveRewardItems,
@@ -32,6 +33,7 @@ import {
 export type StoryServiceDeps = {
   readonly eventBus?: EventBus;
   readonly combatAnalytics?: CombatAnalyticsService;
+  readonly resources?: ResourceService;
 };
 
 export type StoryService = {
@@ -40,7 +42,9 @@ export type StoryService = {
   getBossesForChapter(chapter: number): readonly StoryBoss[];
   selectChapter(chapter: number): void;
   markIntroSeen(): void;
-  startBossFight(): boolean;
+  /** Without an id: the next story boss. With the id of a defeated boss: a training fight. */
+  startBossFight(bossId?: number): boolean;
+  getRepeatReward(boss: StoryBoss): { readonly exp: number; readonly particles: number };
   fleeBattle(): void;
   castSpell(spellId: SpellState["id"]): boolean;
   processBattleTick(deltaMs: number): void;
@@ -68,6 +72,17 @@ const DEFAULT_SPELLS: readonly SpellState[] = [
 ];
 
 let floatingSeq = 0;
+
+/** Every n-th boss attack is a telegraphed heavy blow (warned one attack ahead). */
+const HEAVY_BLOW_EVERY = 6;
+const HEAVY_BLOW_MULT = 2.5;
+/** Training fights pay this share of the first-victory reward. */
+const REPEAT_REWARD_SHARE = 0.5;
+
+/** Agility gives a chance for a second strike per attack (v2 balancing). */
+function agilityExtraAttack(agility: number): number {
+  return Math.min(0.35, Math.max(0, agility) * 0.003);
+}
 
 /** Lore bonus vs. mid- and end-of-chapter bosses (fights 5 and 10). */
 function chapterBossMult(boss: { readonly id: number }, state: GameState): number {
@@ -105,7 +120,7 @@ export function createStoryService(
 ): StoryService {
   const rng = createRng();
   const nextRandom = random ?? (() => rng.next());
-  const { eventBus, combatAnalytics } = deps;
+  const { eventBus, combatAnalytics, resources } = deps;
 
   const recordHeroHit = (damage: number, isCrit: boolean): void => {
     combatAnalytics?.recordHit(damage, isCrit, "physical");
@@ -118,7 +133,16 @@ export function createStoryService(
     return STORY_BOSSES[progress] ?? null;
   };
 
-  const finishBattle = (victory: boolean, boss: StoryBoss): void => {
+  const getRepeatReward = (boss: StoryBoss) => ({
+    exp: Math.max(1, Math.floor(boss.reward.exp * REPEAT_REWARD_SHARE)),
+    particles: Math.max(1, Math.floor(boss.reward.particles * REPEAT_REWARD_SHARE)),
+  });
+
+  const finishBattle = (
+    victory: boolean,
+    boss: StoryBoss,
+    isRepeat = false,
+  ): void => {
     store.setState((prev) => ({
       ...prev,
       story: {
@@ -129,9 +153,23 @@ export function createStoryService(
     }));
 
     if (!victory) {
+      eventBus?.publish("story:defeat", { boss });
       return;
     }
 
+    if (isRepeat) {
+      const reward = getRepeatReward(boss);
+      resources?.addParticles(reward.particles);
+      heroService.addExperience(reward.exp);
+      eventBus?.publish("story:trainingWon", { boss, ...reward });
+      combatAnalytics?.reset();
+      return;
+    }
+
+    resources?.addParticles(boss.reward.particles);
+    if (boss.reward.artifacts > 0) {
+      resources?.addArtifacts(boss.reward.artifacts);
+    }
     const rewards = resolveRewardItems(boss.reward.items);
     store.setState((prev) => ({
       ...prev,
@@ -158,6 +196,8 @@ export function createStoryService(
 
     getCurrentBoss,
 
+    getRepeatReward,
+
     getBossesForChapter(chapter) {
       return STORY_BOSSES.filter((boss) => boss.chapter === chapter);
     },
@@ -177,12 +217,25 @@ export function createStoryService(
       }));
     },
 
-    startBossFight() {
+    startBossFight(bossId) {
       const state = store.getState();
       if (state.story.battleInProgress) {
         return false;
       }
-      const boss = getCurrentBoss();
+      let boss = getCurrentBoss();
+      let isRepeat = false;
+      if (bossId !== undefined) {
+        const target = STORY_BOSSES.find((entry) => entry.id === bossId);
+        if (!target) {
+          return false;
+        }
+        if (state.hero.prestige.defeatedBosses.includes(target.id)) {
+          boss = target;
+          isRepeat = true;
+        } else if (target.id !== boss?.id) {
+          return false;
+        }
+      }
       if (!boss) {
         return false;
       }
@@ -194,11 +247,17 @@ export function createStoryService(
         bossMaxHp: boss.hp,
         boss,
         combatLog: [
-          { text: `Der Kampf gegen ${boss.name} beginnt!`, type: "info" },
+          {
+            text: isRepeat
+              ? `Trainingskampf gegen ${boss.name}.`
+              : `Der Kampf gegen ${boss.name} beginnt!`,
+            type: "info",
+          },
         ],
         spells: DEFAULT_SPELLS.map((spell) => ({ ...spell })),
-        activeEffects: { shieldAmount: 0, isEnraged: false },
+        activeEffects: { shieldAmount: 0, isEnraged: false, bossTurn: 0, windup: false },
         floatingTexts: [],
+        isRepeat,
       };
       store.setState((prev) => ({
         ...prev,
@@ -254,7 +313,9 @@ export function createStoryService(
         const damage = calculateSpearDamage(
           combat,
           battle.boss,
-          damageMultiplier * chapterBossMult(battle.boss, state),
+          damageMultiplier *
+            chapterBossMult(battle.boss, state) *
+            computeBonuses(state).spellDamageMult,
         );
         bossHp = Math.max(0, bossHp - damage);
         logMessage = `Speer des Bundes: ${String(damage)} Schaden.`;
@@ -304,7 +365,7 @@ export function createStoryService(
       }));
 
       if (bossHp <= 0) {
-        finishBattle(true, battle.boss);
+        finishBattle(true, battle.boss, battle.isRepeat === true);
       }
       return true;
     },
@@ -342,7 +403,10 @@ export function createStoryService(
         hitMult,
       );
       let heroDamage = heroHit.damage;
-      if (nextRandom() < bonuses.extraAttackChance) {
+      if (
+        nextRandom() <
+        bonuses.extraAttackChance + agilityExtraAttack(combat.agility)
+      ) {
         heroDamage += rollHeroAutoAttack(
           combat,
           battle.boss,
@@ -380,11 +444,11 @@ export function createStoryService(
               combatLog,
               floatingTexts,
               spells: updatedSpells,
-              activeEffects: { shieldAmount, isEnraged },
+              activeEffects: { ...battle.activeEffects, shieldAmount, isEnraged },
             },
           },
         }));
-        finishBattle(true, battle.boss);
+        finishBattle(true, battle.boss, battle.isRepeat === true);
         return;
       }
 
@@ -396,12 +460,24 @@ export function createStoryService(
         });
       }
 
-      const bossHit = rollBossAutoAttack(
+      const bossTurn = (battle.activeEffects.bossTurn ?? 0) + 1;
+      const heavy = battle.activeEffects.windup === true;
+      const windup = !heavy && bossTurn % HEAVY_BLOW_EVERY === HEAVY_BLOW_EVERY - 1;
+      const rolled = rollBossAutoAttack(
         combat,
         battle.boss,
         nextRandom,
         isEnraged,
       );
+      const bossHit = heavy && !rolled.dodged
+        ? { ...rolled, damage: Math.floor(rolled.damage * HEAVY_BLOW_MULT) }
+        : rolled;
+      if (heavy) {
+        combatLog = pushLog(combatLog, {
+          text: `${battle.boss.name} entfesselt einen schweren Schlag!`,
+          type: "enrage",
+        });
+      }
       if (bossHit.dodged) {
         combatLog = pushLog(combatLog, {
           text: `Du weichst dem Angriff von ${battle.boss.name} aus!`,
@@ -431,6 +507,15 @@ export function createStoryService(
         }
       }
 
+      if (windup) {
+        combatLog = pushLog(combatLog, {
+          text: `${battle.boss.name} holt zu einem schweren Schlag aus. Schild bereit!`,
+          type: "windup",
+        });
+        floatingTexts = pushFloat(floatingTexts, "!", "info");
+      }
+      const nextEffects = { shieldAmount, isEnraged, bossTurn, windup };
+
       if (heroHp <= 0) {
         store.setState((prev) => ({
           ...prev,
@@ -443,11 +528,11 @@ export function createStoryService(
               combatLog,
               floatingTexts,
               spells: updatedSpells,
-              activeEffects: { shieldAmount, isEnraged },
+              activeEffects: nextEffects,
             },
           },
         }));
-        finishBattle(false, battle.boss);
+        finishBattle(false, battle.boss, battle.isRepeat === true);
         return;
       }
 
@@ -462,7 +547,7 @@ export function createStoryService(
             combatLog,
             floatingTexts,
             spells: updatedSpells,
-            activeEffects: { shieldAmount, isEnraged },
+            activeEffects: nextEffects,
           },
         },
       }));

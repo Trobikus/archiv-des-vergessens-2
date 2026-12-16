@@ -490,7 +490,7 @@
 }
 
 .chronicle__chapter.is-locked {
-  color: var(--color-text-disabled);
+  color: rgba(200, 192, 176, 0.38);
 }
 
 .chronicle__chapter.is-selected {
@@ -623,6 +623,59 @@
 
 .chronicle__boss-state {
   text-align: center;
+}
+
+.chronicle__train {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 1px solid rgba(143, 199, 154, 0.35);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  color: #8fc79a;
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.chronicle__train:hover:not(:disabled),
+.chronicle__train:focus-visible {
+  border-color: var(--color-gold);
+  background: rgba(197, 160, 89, 0.18);
+  color: var(--color-gold-hover);
+  outline: none;
+}
+
+.chronicle__train:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.chronicle__windup {
+  margin: 0 0 0.5rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid rgba(220, 90, 70, 0.6);
+  background: rgba(120, 30, 20, 0.35);
+  color: #f2b8a8;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  animation: chronicle-windup 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes chronicle-windup {
+  from { border-color: rgba(220, 90, 70, 0.35); }
+  to { border-color: rgba(255, 120, 90, 0.95); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chronicle__windup { animation: none; }
+}
+
+.log--windup {
+  color: #f2b8a8;
+  font-weight: 600;
 }
 
 .chronicle__boss.is-defeated {
@@ -1222,10 +1275,220 @@ button.hub-card__title:focus-visible {
   color: #e2c178;
 }
 
-.hub-skill-node p.hub-skill-node__desc {
-  margin: 0.3rem 0 0.4rem;
-  font-size: 0.68rem;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+
+/* ── Talent tree (SVG) ─────────────────────────────────────────────── */
+.talent-tree__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  gap: 1rem;
+  align-items: start;
+}
+
+.talent-tree__canvas {
+  position: relative;
+  border: 1px solid rgba(197, 160, 89, 0.15);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(197, 160, 89, 0.08), transparent 60%),
+    rgba(0, 0, 0, 0.35);
+}
+
+.talent-tree__svg {
+  display: block;
+  width: 100%;
+  max-height: min(70vh, 680px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.talent-tree { --b-str: #d9825b; --b-mneme: #6fa8dc; --b-dex: #7fc48f; --b-def: #c9c3b6; --b-start: #c5a059; }
+.branch-str { --b: var(--b-str); }
+.branch-mneme { --b: var(--b-mneme); }
+.branch-dex { --b: var(--b-dex); }
+.branch-def { --b: var(--b-def); }
+.branch-start { --b: var(--b-start); }
+
+.talent-edge {
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.talent-edge.is-reach {
+  stroke: rgba(197, 160, 89, 0.3);
+  stroke-dasharray: 6 8;
+}
+
+.talent-edge.is-lit {
+  stroke: var(--b, var(--color-gold));
+  stroke-width: 6;
+  filter: drop-shadow(0 0 6px var(--b, #c5a059));
+}
+
+.talent-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.talent-node__shape {
+  fill: #121118;
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 3;
+  transition: fill 0.15s ease, stroke 0.15s ease;
+}
+
+.talent-node__ring {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 2;
+}
+
+.talent-node__badge {
+  fill: rgba(255, 255, 255, 0.45);
+  font-size: 19px;
+  font-weight: 600;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.talent-node--start .talent-node__badge { font-size: 30px; }
+.talent-node--keystone .talent-node__badge,
+.talent-node--notable .talent-node__badge { font-size: 21px; }
+
+.talent-node__label {
+  fill: rgba(232, 225, 209, 0.8);
+  font-size: 22px;
+  text-anchor: middle;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.8);
+  stroke-width: 4px;
+}
+
+.talent-node.is-available .talent-node__shape {
+  stroke: var(--b);
+  stroke-dasharray: 5 4;
+}
+
+.talent-node.is-available .talent-node__badge { fill: var(--b); }
+
+.talent-node.is-allocated .talent-node__shape {
+  fill: color-mix(in srgb, var(--b) 35%, #121118);
+  stroke: var(--b);
+  filter: drop-shadow(0 0 8px var(--b));
+}
+
+.talent-node.is-allocated .talent-node__ring { stroke: rgba(255, 255, 255, 0.35); }
+.talent-node.is-allocated .talent-node__badge { fill: #fff; }
+.talent-node.is-allocated .talent-node__label { fill: var(--b); }
+
+.talent-node:hover .talent-node__shape,
+.talent-node:focus-visible .talent-node__shape {
+  stroke: var(--color-gold-hover, #e2c27d);
+}
+
+.talent-node__focus {
+  fill: none;
+  stroke: var(--color-gold-hover, #e2c27d);
+  stroke-width: 2;
+  stroke-dasharray: 3 5;
+}
+
+.talent-tree__legend {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.5rem;
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.talent-tree__legend li::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.3rem;
+  border-radius: 50%;
+  background: var(--b);
+}
+
+.talent-tree__detail {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1rem;
+  border: 1px solid rgba(197, 160, 89, 0.2);
+  border-top: 3px solid var(--b);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.talent-tree__kind {
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--b);
+}
+
+.talent-tree__name {
+  margin: 0;
+  font-family: var(--font-header);
+  font-size: 1.15rem;
+  color: var(--color-gold-hover);
+}
+
+.talent-tree__stats {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92rem;
+  color: #e8e1d1;
+}
+
+.talent-tree__stats li.is-negative { color: #e39a8a; }
+
+.talent-tree__desc,
+.talent-tree__cost,
+.talent-tree__hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.talent-tree__desc { font-style: italic; }
+.talent-tree__hint { color: #d9b97a; }
+.talent-tree__reset { justify-self: start; margin-top: 0.4rem; }
+
+@media (max-width: 900px) {
+  .talent-tree__body { grid-template-columns: 1fr; }
+}
+
+.game__btn.game__btn--danger {
+  border-color: rgba(220, 90, 70, 0.7);
+  background: rgba(120, 30, 20, 0.45);
+  color: #f2b8a8;
+}
+
+.hero-sheet__perks {
+  margin: 0.15rem 0 0;
+  font-size: 0.74rem;
+  letter-spacing: 0.03em;
+  color: var(--color-gold);
+  opacity: 0.85;
+}
+
+/* Roster sits at the right edge: open the training tip leftwards. */
+.chronicle__train-tip {
+  position: relative;
+  z-index: 3;
+}
+
+.chronicle__train-tip > .tip__bubble {
+  left: auto;
+  right: 0;
 }

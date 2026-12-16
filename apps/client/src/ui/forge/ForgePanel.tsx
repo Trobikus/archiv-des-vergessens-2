@@ -1,4 +1,5 @@
 import { formatAmount } from "@adv/core";
+import { useState } from "preact/hooks";
 
 import type { GameSession } from "../../services/game-session";
 import { canAfford, CostChips, PanelHead } from "../kit";
@@ -27,6 +28,8 @@ export function ForgePanel({ session }: Props) {
   const state = useStore(session.store);
   const recipes = session.forge.getRecipes();
   const t = session.i18n.translate.bind(session.i18n);
+  // Rare and better items need a second click before they turn to dust.
+  const [confirmSalvage, setConfirmSalvage] = useState<string | null>(null);
   const equipped = (
     Object.entries(state.hero.equipment) as [
       keyof typeof state.hero.equipment,
@@ -149,18 +152,33 @@ export function ForgePanel({ session }: Props) {
                   {t(rarityKey(item.rarity))} · {t("hero.itemLevel")}{" "}
                   {String(item.level)}
                 </p>
-                <Tip text={t("forge.salvageTip")}>
-                  <button
-                    type="button"
-                    class="game__btn"
-                    disabled={item.rarity !== "common"}
-                    onClick={() => {
-                      session.forge.salvageItem(index);
-                    }}
-                  >
-                    {t("forge.salvage")}
-                  </button>
-                </Tip>
+                <button
+                  type="button"
+                  class={
+                    confirmSalvage === item.id
+                      ? "game__btn game__btn--danger"
+                      : "game__btn"
+                  }
+                  data-testid={`salvage-${String(index)}`}
+                  onClick={() => {
+                    const precious =
+                      item.rarity !== "common" && item.rarity !== "uncommon";
+                    if (precious && confirmSalvage !== item.id) {
+                      setConfirmSalvage(item.id);
+                      return;
+                    }
+                    setConfirmSalvage(null);
+                    session.forge.salvageItem(index);
+                    void session.saveNow();
+                  }}
+                >
+                  {confirmSalvage === item.id
+                    ? t("forge.salvageConfirm")
+                    : t("forge.salvageFor").replace(
+                        "{dust}",
+                        formatAmount(session.forge.getSalvageDust(item)),
+                      )}
+                </button>
               </li>
             ))}
           </ul>

@@ -13,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const goldenPath = join(here, "snapshots", "balancing.golden.json");
 
 describe("balancing golden snapshot", () => {
-  it("matches frozen v1-derived golden file", () => {
+  it("matches frozen golden file (v1 + ADR 0004)", () => {
     const current = buildBalancingSnapshot();
     const golden = JSON.parse(
       readFileSync(goldenPath, "utf8"),
@@ -26,8 +26,9 @@ describe("balancing golden snapshot", () => {
     expect(config.GATHER.BASE_AMOUNT).toBe(1);
     expect(config.GATHER.UPGRADE_BASE_COST).toBe(50);
     expect(config.GATHER.UPGRADE_COST_MULT).toBe(1.5);
-    expect(config.GATHER.POWER_MULT).toBe(2);
-    expect(config.GATHER.COOLDOWN_MS).toBe(40);
+    // v2 balancing (ADR 0004): click curve changed on purpose.
+    expect(config.GATHER.POWER_MULT).toBe(1.12);
+    expect(config.GATHER.COOLDOWN_MS).toBe(100);
     expect(config.RELIC_HUNT.COST).toBe(25);
     expect(config.HERO.BASE_EXP_TO_NEXT).toBe(50);
     expect(config.HERO.EXP_MULTIPLIER).toBe(1.2);

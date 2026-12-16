@@ -1,5 +1,6 @@
 import {
   ARCHIVE_WEAVINGS,
+  getHeroClass,
   LORE_NODES,
   PRESTIGE,
   TALENT_NODES,
@@ -24,6 +25,8 @@ export type PlayerBonuses = {
   /** Max-HP fraction regenerated per second in combat. */
   readonly hpRegenPerSec: number;
   readonly cooldownMult: number;
+  /** Spell damage factor (class bonus). */
+  readonly spellDamageMult: number;
   readonly bossDamageMult: number;
   readonly xpMult: number;
   readonly mnemeMult: number;
@@ -80,28 +83,40 @@ export function computeBonuses(state: GameState): PlayerBonuses {
   const pct = (key: string): number => (t[key] ?? 0) / 100;
   const ewige = Number(state.resources.ewigeMneme);
   const prestigeCombat = 1 + ewige * PRESTIGE.COMBAT_BONUS;
+  const cls = getHeroClass(state.hero.avatar)?.bonus ?? {};
 
   return {
     damageMult:
       (1 + pct("damagePercent")) *
       (1 + weavingBonus(state, "blade")) *
+      (cls.damageMult ?? 1) *
       prestigeCombat,
     maxHpMult:
       (1 + pct("maxHpPercent")) *
       (1 + weavingBonus(state, "will")) *
+      (cls.maxHpMult ?? 1) *
       prestigeCombat,
-    defenseMult: 1 + pct("defensePercent"),
-    critChanceAdd: t["critChancePercent"] ?? 0,
+    defenseMult: (1 + pct("defensePercent")) * (cls.defenseMult ?? 1),
+    critChanceAdd: (t["critChancePercent"] ?? 0) + (cls.critChanceAdd ?? 0),
     critDamageAdd: t["critMultiplierPercent"] ?? 0,
-    extraAttackChance: Math.min(1, pct("attackSpeedPercent")),
+    extraAttackChance: Math.min(
+      1,
+      pct("attackSpeedPercent") + (cls.extraAttackAdd ?? 0),
+    ),
     hpRegenPerSec: pct("hpRegenPercent"),
-    cooldownMult: Math.max(0.5, 1 - pct("cooldownReductionPercent")),
+    cooldownMult: Math.max(
+      0.5,
+      (1 - pct("cooldownReductionPercent")) * (cls.cooldownMult ?? 1),
+    ),
+    spellDamageMult: cls.spellDamageMult ?? 1,
     bossDamageMult: lore["bossDamageMultiplier"] ?? 1,
     xpMult: (1 + pct("xpGainPercent")) * (lore["expMultiplier"] ?? 1),
-    mnemeMult: 1 + pct("mnemeGainPercent"),
+    mnemeMult: (1 + pct("mnemeGainPercent")) * (cls.mnemeMult ?? 1),
     clickMult:
-      (1 + weavingBonus(state, "hand")) * (lore["particlesMultiplier"] ?? 1),
-    clanMult: 1 + weavingBonus(state, "bond"),
+      (1 + weavingBonus(state, "hand")) *
+      (lore["particlesMultiplier"] ?? 1) *
+      (cls.clickMult ?? 1),
+    clanMult: (1 + weavingBonus(state, "bond")) * (cls.clanMult ?? 1),
     relicMult: lore["relicsMultiplier"] ?? 1,
     expeditionSpeedMult: lore["expeditionSpeedMultiplier"] ?? 1,
     forgeQualityMult: lore["forgeQualityMultiplier"] ?? 1,

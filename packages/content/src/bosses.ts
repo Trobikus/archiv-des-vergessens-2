@@ -1,6 +1,6 @@
 import type { StoryBoss } from "./types";
 
-/** Mirrors `CONFIG.STORY` in @adv/sim (word-identical to v1). */
+/** Mirrors `CONFIG.STORY` in @adv/sim. */
 const STORY_LAYOUT = {
   MAX_CHAPTERS: 10,
   FIGHTS_PER_CHAPTER: 10,
@@ -16,6 +16,38 @@ export const BOSS_NAMES = [
   "Rastloser Wächter",
   "Dunkles Echo"
 ] as const;
+
+/**
+ * Fixed names for the eight regular fights of each chapter (fights 5 and 10
+ * are the named chapter bosses). Themed after the map region of the chapter.
+ */
+export const CHAPTER_FIGHT_NAMES: readonly (readonly string[])[] = [
+  // 1–2 Öde-Lager
+  ["Aschekriecher", "Hungriger Staubgeist", "Lagerplünderer", "Verlorener Schatten",
+    "Dürrewächter", "Glutfresser", "Rostiger Späher", "Echo im Sand"],
+  ["Sandsturm-Phantom", "Knochensammler", "Verdorrter Hüter", "Splitterläufer",
+    "Mahnmal-Wächter", "Gebrochener Söldner", "Wüstenmahr", "Aschenrufer"],
+  // 3–4 Bruchland
+  ["Rissgänger", "Gedankenwandler", "Scherbenbestie", "Bruchlandwolf",
+    "Splitterhexe", "Verdrehter Golem", "Spaltenkriecher", "Obsidianwache"],
+  ["Seelenflut-Reiter", "Gezeitengeist", "Bruchstein-Koloss", "Tränenwandler",
+    "Kristallschwinge", "Flutbeschwörer", "Strudelphantom", "Bleicher Fährmann"],
+  // 5–6 Das Verborgene Gewölbe
+  ["Gewölbewächter", "Rostdrohne", "Phantom des Archivs", "Siegelbrecher",
+    "Kupferspinne", "Eiserner Torhüter", "Verschlüsselter Schemen", "Kettengeist"],
+  ["Kabelschlange", "Dämmerungsautomat", "Defekter Konstrukt", "Funkenbestie",
+    "Stahlskarabäus", "Verschrotteter Titan", "Signalgeist", "Ölschatten"],
+  // 7–8 Schrein der Stille
+  ["Schweigender Mönch", "Fragment der Erinnerung", "Stille Wächterin", "Kerzengeist",
+    "Gebetsechos", "Verhüllter Pilger", "Glockenphantom", "Schreinhüter"],
+  ["Nachtfalter der Stille", "Seufzerschatten", "Vergessene Novizin", "Mondlicht-Echo",
+    "Traumweber", "Gesichtsloser Diener", "Schlafwandler", "Hauch des Nichts"],
+  // 9–10 Nebelhort
+  ["Nebelkreatur", "Dunkles Echo", "Rastloser Wächter", "Nebelreißer",
+    "Grauer Herold", "Chronistendiener", "Schicksalsfaden", "Leerenbrut"],
+  ["Sternenstaub-Golem", "Stasiswächter", "Weltenfresser", "Architektenschatten",
+    "Götterecho", "Kronwächter", "Bewusstseinssplitter", "Letzter Zweifel"],
+];
 
 export const CHAPTER_BOSSES = [
   {
@@ -148,17 +180,22 @@ export function generateStoryBosses(): readonly StoryBoss[] {
   const fightsPerChapter = STORY_LAYOUT.FIGHTS_PER_CHAPTER;
 
   for (let chap = 1; chap <= maxChapters; chap += 1) {
-    const baseHp = 40 * Math.pow(1.6, chap - 1);
-    const baseAtk = 6 * Math.pow(1.4, chap - 1);
-    const baseDef = 2 * Math.pow(1.4, chap - 1);
+    // v2 balancing (ADR 0004): v1 grew ×1.6 HP / ×1.4 attack per chapter,
+    // which outran any hero growth by chapter 5.
+    const baseHp = 40 * Math.pow(1.35, chap - 1);
+    const baseAtk = 6 * Math.pow(1.25, chap - 1);
+    const baseDef = 2 * Math.pow(1.25, chap - 1);
+    const fightNames = CHAPTER_FIGHT_NAMES[chap - 1] ?? BOSS_NAMES;
+    let regularIndex = 0;
 
     for (let fight = 1; fight <= fightsPerChapter; fight += 1) {
       const isMidBoss = fight === 5;
       const isEndBoss = fight === 10;
-      const roman = (["I", "II", "III", "IV"] as const)[fight % 4] ?? "I";
-      const namePool =
-        BOSS_NAMES[(chap + fight) % BOSS_NAMES.length] ?? BOSS_NAMES[0];
-      let name = `${namePool} ${roman}`;
+      let name = BOSS_NAMES[0] as string;
+      if (!isMidBoss && !isEndBoss) {
+        name = fightNames[regularIndex] ?? name;
+        regularIndex += 1;
+      }
       let items: readonly string[] = [];
 
       if (isMidBoss) {
@@ -194,6 +231,11 @@ export function generateStoryBosses(): readonly StoryBoss[] {
           exp: Math.floor(
             20 * chap * chapterExpScaling * multiplier * (isEndBoss ? 3 : 1),
           ),
+          particles: Math.floor(
+            25 * chap * Math.pow(1.4, chap - 1) * multiplier *
+              (isEndBoss ? 3 : isMidBoss ? 2 : 1),
+          ),
+          artifacts: isEndBoss ? chap + 1 : isMidBoss ? chap : 0,
           items,
         },
       });

@@ -177,7 +177,11 @@ export function calculateGatherUpgradeCost(currentLevel: number): number {
   );
 }
 
-/** Click/gather power: BASE_AMOUNT * POWER_MULT^level * extraMultiplier. */
+/**
+ * Click/gather power: BASE_AMOUNT * (1 + level) * POWER_MULT^level * extra.
+ * v2 (ADR 0004): click income grows slower than its ×1.5 upgrade cost, so
+ * passive income takes over as the run goes on.
+ */
 export function calculateGatherPower(
   clickPowerLevel: number,
   extraMultiplier = 1,
@@ -186,6 +190,7 @@ export function calculateGatherPower(
   const extra = Math.max(0, sanitizeNumber(extraMultiplier, 1));
   return (
     CONFIG.GATHER.BASE_AMOUNT *
+    (1 + level) *
     Math.pow(CONFIG.GATHER.POWER_MULT, level) *
     extra
   );

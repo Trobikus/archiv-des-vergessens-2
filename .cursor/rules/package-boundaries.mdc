@@ -24,7 +24,7 @@ Violating boundaries is a defect, not a style issue.
 
 - **One** save-envelope strategy: client IndexedDB, fully offline (no game server).
 - **No** second game database in Tauri.
-- Balancing numbers stay **v1-identical**. Do not "tune" values. Golden snapshot gate is law.
+- Balancing numbers are frozen by the golden snapshot (v1 + `docs/adr/0004-balancing-v2.md`). Do not "tune" values without explicit approval. Golden snapshot gate is law.
 - TypeScript strict: no `any`, respect `noUncheckedIndexedAccess`.
 - UI: Preact TSX only — **htm removed**, not React.
 

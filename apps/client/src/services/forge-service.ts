@@ -28,6 +28,7 @@ export type ForgeService = {
   getUpgradeCost(slot: keyof GameState["hero"]["equipment"]): number | null;
   isRecipeLocked(recipe: ForgeRecipe): boolean;
   salvageItem(index: number): ForgeResult;
+  getSalvageDust(item: { readonly rarity: string; readonly level: number }): number;
 };
 
 const SALVAGE_DUST: Record<ItemRarity, number> = {
@@ -37,6 +38,12 @@ const SALVAGE_DUST: Record<ItemRarity, number> = {
   epic: 25,
   legendary: 100,
 };
+
+function salvageDust(item: { readonly rarity: string; readonly level: number }): number {
+  const per =
+    item.rarity in SALVAGE_DUST ? SALVAGE_DUST[item.rarity as ItemRarity] : 1;
+  return per * Math.max(1, item.level);
+}
 
 const RARITY_PREFIX: Record<ItemRarity, string> = {
   common: "Einfacher ",
@@ -276,17 +283,17 @@ export function createForgeService(
       return { success: true, message: "Item upgraded." };
     },
 
+    getSalvageDust(item) {
+      return salvageDust(item);
+    },
+
     salvageItem(index) {
       const inventory = store.getState().hero.inventory.equipment;
       const item = inventory[index];
       if (!item) {
         return { success: false, message: "Item not found." };
       }
-      if (item.rarity !== "common") {
-        return { success: false, message: "Only common items can be salvaged here." };
-      }
-
-      const dust = SALVAGE_DUST[item.rarity] * item.level;
+      const dust = salvageDust(item);
       store.setState((prev) => ({
         ...prev,
         hero: {
