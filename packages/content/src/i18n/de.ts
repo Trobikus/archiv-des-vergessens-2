@@ -284,6 +284,7 @@ export const DE = {
     'archiv.statusAria': 'Status',
     'archiv.levelValue': 'Stufe {level}',
     'archiv.perClick': '+{amount} / Klick',
+    'archiv.perClickLabel': 'Pro Klick',
     'archiv.upgradeClick': 'Verbessern ({amount})',
     'archiv.idleStatus': 'Idle-Status',
     'archiv.idleWaiting': 'Wartet auf ersten Ausbau',

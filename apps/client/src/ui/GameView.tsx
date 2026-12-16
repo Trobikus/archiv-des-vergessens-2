@@ -783,6 +783,14 @@ export function GameView({ session }: Props) {
                     </TipBubble>
                   </div>
                 </dl>
+                <p class="game__meta archiv-idle-status">
+                  {state.idleGenerators.gedankenArchiv.level === 0
+                    ? t("archiv.idleWaiting")
+                    : t("archiv.idleRunning").replace(
+                        "{amount}",
+                        formatAmount(yieldPerSec),
+                      )}
+                </p>
                 <div class="game__actions game__actions--stack">
                   <button
                     type="button"
@@ -806,27 +814,21 @@ export function GameView({ session }: Props) {
                       formatAmount(archivCost),
                     )}
                   </button>
-                  <button
-                    type="button"
-                    class="game__btn game__btn--primary game__btn--framed"
-                    data-testid="gather-click"
-                    onClick={() => {
-                      session.gather.gather();
-                    }}
-                  >
-                    {t("archiv.gather")}
-                  </button>
                 </div>
               </section>
 
-              <section class="game__status-card shell-frame">
+            </aside>
+
+            <div class="game__archiv-center">
+              <section
+                class="archiv-dock shell-frame"
+                aria-label={t("archiv.gather")}
+                data-testid="archiv-dock"
+              >
                 <span class="shell-frame__corners" aria-hidden="true" />
-                <h3 class="game__status-card__title shell-heading">
-                  {t("resource.particles")}
-                </h3>
-                <ul class="game__resource-rows">
+                <ul class="game__resource-rows archiv-dock__rows">
                   <li
-                    class="tip tip--below"
+                    class="tip"
                     tabIndex={0}
                     aria-describedby={particlesRowTipId}
                   >
@@ -847,25 +849,34 @@ export function GameView({ session }: Props) {
                     </TipBubble>
                   </li>
                   <li
-                    class="tip tip--below"
+                    class="tip"
                     tabIndex={0}
                     aria-describedby={mnemeRowTipId}
                   >
                     <span class="game__resource-rows__label">
-                      {t("resource.mneme")}
+                      {t("archiv.perClickLabel")}
                     </span>
                     <span class="game__resource-rows__value">
-                      {formatAmount(state.resources.mnemeFragmente)}
+                      +{formatAmount(clickGain)}
                     </span>
-                    <TipBubble id={mnemeRowTipId} title={t("resource.mneme")}>
-                      {t("resource.tip.mneme")}
+                    <TipBubble id={mnemeRowTipId} title={t("archiv.clickPower")}>
+                      {t("archiv.clickPowerTip")}
                     </TipBubble>
                   </li>
                 </ul>
+                <button
+                  type="button"
+                  class="game__btn game__btn--primary game__btn--framed archiv-dock__gather"
+                  data-testid="gather-click"
+                  onClick={() => {
+                    session.gather.gather();
+                  }}
+                >
+                  <kbd aria-hidden="true">R</kbd>
+                  {t("archiv.gather")}
+                </button>
               </section>
-            </aside>
-
-            <div class="game__archiv-center" aria-hidden="true" />
+            </div>
 
             <aside class="game__rail game__rail--right" aria-label={t("archiv.statusAria")}>
               <section class="game__rail-panel shell-frame">
@@ -932,20 +943,6 @@ export function GameView({ session }: Props) {
                       )}
                     </button>
                   </div>
-                </div>
-
-                <div class="game__rail-section">
-                  <h3 class="game__status-card__title shell-heading">
-                    {t("archiv.idleStatus")}
-                  </h3>
-                  <p class="game__meta">
-                    {state.idleGenerators.gedankenArchiv.level === 0
-                      ? t("archiv.idleWaiting")
-                      : t("archiv.idleRunning").replace(
-                          "{amount}",
-                          formatAmount(yieldPerSec),
-                        )}
-                  </p>
                 </div>
 
                 <div class="game__rail-section">

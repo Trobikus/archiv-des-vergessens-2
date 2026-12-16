@@ -284,6 +284,7 @@ export const EN = {
     'archiv.statusAria': 'Status',
     'archiv.levelValue': 'Level {level}',
     'archiv.perClick': '+{amount} / click',
+    'archiv.perClickLabel': 'Per click',
     'archiv.upgradeClick': 'Upgrade ({amount})',
     'archiv.idleStatus': 'Idle Status',
     'archiv.idleWaiting': 'Waiting for first expansion',
