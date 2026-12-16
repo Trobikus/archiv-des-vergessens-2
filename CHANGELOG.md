@@ -7,6 +7,28 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.1-alpha] — 2026-12-16
+
+### Changed
+
+- **Echtes Spiel-UI statt Mockup-Bildern:** Die Hub-Panels nutzen jetzt die volle Bühnenbreite über einer abgedunkelten Szene. Neues kleines UI-Kit (Kosten-Chips, Leisten, Werte-Kacheln, Panel-Kopf)
+- **Held:** Kopfzeile mit EP-Leiste, Attributkarten, Kampfwerte als Kacheln, Ausrüstungs-Puppe und Gegenstandskarten
+- **Chronik:** Kapitelleiste, Begegnungskarte, Duell-Ansicht und Boss-Übersicht
+- **Werkstatt, Sammlung, Clan:** übersetzte Beschriftungen, Kosten-Chips, Kartenraster; Knöpfe sind gesperrt, wenn die Mittel fehlen (keine neuen Mechaniken)
+- **Missionskarte im Code gezeichnet:** Die Karte ist jetzt eine SVG-Ödnis mit fünf Regionen auf einer Route, je zwei Story-Kapitel pro Region. Regionen werden durch Boss-Fortschritt freigeschaltet, zeigen Kapitelfortschritt und den nächsten Gegner; „Reise beginnen" öffnet die Chronik beim passenden Kapitel
+- Hauptreiter, Unterreiter und Panels sitzen auf einer gemeinsamen, zentrierten Spalte; die Reiterzeile ist symmetrisch ([Q] … [E])
+- Fußleisten-Tasten heißen jetzt nach ihrer Funktion: [R] Sammeln, [F] Archiv
+
+### Fixed
+
+- Hintergründe mit eingebrannter Fake-Oberfläche („Siegelarchiv", „Stufe 18", „Tage in der Öde 47") entfernt — alle Hub-Reiter zeigen die saubere Archiv-Szene
+- Tutorial-Karte ist zentriert und verdeckt die Tasten-Fußleiste nicht mehr
+- Rechte Archiv-Leiste schmiegt sich wie die linke an ihren Inhalt
+
+### Removed
+
+- Ungenutzte Mockup-Szenen aus `apps/client/public/scenes` (Originale bleiben in `design/scenes`)
+
 ## [0.4.0-alpha] — 2026-12-14
 
 ### Fixed

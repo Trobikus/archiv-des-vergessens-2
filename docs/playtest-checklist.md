@@ -77,4 +77,4 @@ Das Spiel ist vollständig offline (Singleplayer, ein Held, kein Account, kein C
 - [x] Updater-Rollout: Artifacts, v2-Endpoint, `release.yml`, Client-Check
 - [x] `npm run gate` Schritte `a11y-basis` / `perf-budgets` / `version-parity`
 - [ ] Manueller Playtest: lange Session ohne Leak; Update-Check in Desktop
-- [ ] Release-Tag `v0.4.0-alpha` nach Freigabe
+- [ ] Release-Tag `v0.4.1-alpha` nach Freigabe
