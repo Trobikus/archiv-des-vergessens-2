@@ -7,6 +7,13 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0-alpha] — 2026-12-22
+
+### Added
+
+- **Grimoire-Konto über den Launcher:** Das Spiel startet nur noch über den Grimoire Launcher und verlangt ein angemeldetes Konto (kein Gastmodus). Der Launcher übergibt ein kurzlebiges Spiel-Token (ADR 0005)
+- **Spielstände pro Konto:** Jedes Konto hat seinen eigenen Spielstand; der bisherige Spielstand wird vom ersten angemeldeten Konto übernommen
+
 ## [0.4.4-alpha] — 2026-12-16
 
 ### Security
