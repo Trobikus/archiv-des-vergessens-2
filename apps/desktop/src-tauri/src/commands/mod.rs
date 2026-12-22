@@ -1,3 +1,5 @@
+pub mod launch;
+
 use tauri::{AppHandle, Manager};
 use tauri_plugin_opener::OpenerExt;
 
