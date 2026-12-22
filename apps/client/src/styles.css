@@ -13,6 +13,7 @@
 @import "./styles/game-shell.css";
 @import "./styles/map-panel.css";
 @import "./styles/ui-kit.css";
+@import "./styles/account-gate.css";
 
 /* ---- Shared brand title (menu h1 look) ---- */
 .boot__brand,

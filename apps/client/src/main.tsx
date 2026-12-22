@@ -1,6 +1,7 @@
 import { render } from "preact";
 
 import { installDesktopLockdown } from "./services/desktop-lockdown";
+import { AccountGateView } from "./ui/AccountGateView";
 import { App } from "./ui/App";
 import "./styles.css";
 
@@ -11,4 +12,9 @@ if (!root) {
   throw new Error("Missing #app mount node");
 }
 
-render(<App />, root);
+render(
+  <AccountGateView>
+    <App />
+  </AccountGateView>,
+  root,
+);

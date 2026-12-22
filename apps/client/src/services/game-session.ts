@@ -73,7 +73,8 @@ import {
   createMemorySaveStorage,
   type SaveStorage,
 } from "./save-storage";
-import { createSaveStore, DEFAULT_SAVE_KEY, type SaveStore } from "./save-store";
+import { createSaveStore, type SaveStore } from "./save-store";
+import { claimLegacySave, getSaveOwner, saveKeyFor } from "./save-owner";
 import {
   createStoryBranchService,
   type StoryBranchService,
@@ -130,6 +131,8 @@ export type GameSessionOptions = {
   readonly now?: () => number;
   readonly autosaveMs?: number;
   readonly useIndexedDb?: boolean;
+  /** Pseudonymous player id owning the saves; defaults to the account confirmed at start. */
+  readonly saveOwner?: string | null;
 };
 
 function defaultStorage(useIndexedDb: boolean): SaveStorage {
@@ -149,6 +152,7 @@ export function createGameSession(
   options: GameSessionOptions = {},
 ): GameSession {
   const nowFn = options.now ?? Date.now;
+  const saveOwner = options.saveOwner ?? getSaveOwner();
   const storage =
     options.storage ?? defaultStorage(options.useIndexedDb !== false);
   const store = createStore<GameState>({
@@ -271,7 +275,7 @@ export function createGameSession(
   };
 
   const resolveSaveKey = (): string => {
-    return DEFAULT_SAVE_KEY;
+    return saveKeyFor(saveOwner);
   };
 
   const saveNow = async (): Promise<boolean> => {
@@ -363,6 +367,12 @@ export function createGameSession(
       }
 
       await step("save");
+      try {
+        await claimLegacySave(storage, saveOwner);
+      } catch (cause) {
+        // Nothing is lost: the original slot stays; the next start tries again.
+        log.warn(`adopting the old save failed: ${String(cause)}`);
+      }
       const loaded = await saves.load(resolveSaveKey());
       if (!loaded.ok) {
         log.warn(`load failed, starting fresh: ${loaded.error}`);

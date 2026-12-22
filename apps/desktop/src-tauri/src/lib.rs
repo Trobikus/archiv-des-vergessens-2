@@ -8,7 +8,12 @@ use tauri::{Emitter, Manager};
 pub fn create_app_builder() -> tauri::Builder<tauri::Wry> {
     let quitting_flag = Arc::new(AtomicBool::new(false));
 
+    // The launcher token is only in the environment at process start: read it
+    // now and clear it so child processes do not inherit it.
+    let launch_context = commands::launch::LaunchContext::take_from_env();
+
     tauri::Builder::default()
+        .manage(commands::launch::LaunchState::new(launch_context))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -36,7 +41,8 @@ pub fn create_app_builder() -> tauri::Builder<tauri::Wry> {
         .invoke_handler(tauri::generate_handler![
             commands::quit_app,
             commands::show_main_window,
-            commands::open_release_page
+            commands::open_release_page,
+            commands::launch::grimoire_launch_context
         ])
 }
 

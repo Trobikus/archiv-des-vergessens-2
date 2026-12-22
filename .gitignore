@@ -9,6 +9,7 @@ Thumbs.db
 .env.*
 !.env.example
 apps/client/dist/
+apps/client/dist-e2e/
 apps/server/data/
 apps/desktop/src-tauri/target/
 apps/desktop/src-tauri/gen/

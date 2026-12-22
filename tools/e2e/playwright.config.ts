@@ -20,7 +20,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run preview -w @adv/client -- --port ${String(port)} --strictPort`,
+    // Own build with the account gate off: the production build is locked
+    // without the Grimoire Launcher and would show only the lock screen.
+    command: `npm run build -w @adv/client -- --outDir dist-e2e --emptyOutDir && npm run preview -w @adv/client -- --outDir dist-e2e --port ${String(port)} --strictPort`,
+    env: { VITE_ACCOUNT_GATE: "off" },
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
