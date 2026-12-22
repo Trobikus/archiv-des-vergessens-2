@@ -52,7 +52,7 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "archiv-launcher"
-version = "0.4.4-alpha"
+version = "0.5.0-alpha"
 dependencies = [
  "dirs 5.0.1",
  "ed25519-dalek",

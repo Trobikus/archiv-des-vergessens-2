@@ -12,6 +12,23 @@ export type PatchNotesEntry = {
 /** Neueste zuerst. Zu jeder Release-Version einen Eintrag ergänzen. */
 export const PATCH_NOTES: readonly PatchNotesEntry[] = [
   {
+    version: "0.5.0-alpha",
+    de: {
+      title: "Grimoire-Konto",
+      items: [
+        "Das Spiel startet jetzt über den Grimoire Launcher und braucht ein angemeldetes Grimoire-Konto.",
+        "Jedes Konto hat seinen eigenen Spielstand. Dein bisheriger Spielstand wird vom ersten Konto übernommen, mit dem du dich anmeldest.",
+      ],
+    },
+    en: {
+      title: "Grimoire account",
+      items: [
+        "The game now starts through the Grimoire Launcher and requires a signed-in Grimoire account.",
+        "Every account has its own save. Your existing save is adopted by the first account you sign in with.",
+      ],
+    },
+  },
+  {
     version: "0.4.4-alpha",
     de: {
       title: "Sicherheits- und Stabilitätsupdate",
