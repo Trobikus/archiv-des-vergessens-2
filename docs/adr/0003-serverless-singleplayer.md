@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (Post-Rewrite pivot, September 2026)
+Accepted (Post-Rewrite pivot, September 2026). Amended by [ADR 0005](0005-account-via-launcher.md): still no game server or own accounts, but the game now requires a Grimoire account handed over by the launcher (identity only).
 
 ## Context
 

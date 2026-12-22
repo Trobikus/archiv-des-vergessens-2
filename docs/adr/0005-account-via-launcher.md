@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed (draft, requested by the studio owner, 2026-12-22). Amends ADR 0003.
+Accepted and shipped in 0.5.0-alpha (requested by the studio owner, 2026-12-22). Amends ADR 0003.
 
 ## Context
 
@@ -30,5 +30,5 @@ attached to the Grimoire account of the player. The game starts only through the
 
 - `connect-src` already allows https; no CSP change needed.
 - The e2e suite runs against its own build with `VITE_ACCOUNT_GATE=off`; inside the desktop app the gate is always on.
-- Saves are not yet keyed by `playerId` (save format untouched); that is a separate, high-risk change.
-- The Worker endpoint is a draft (Website PR #48) and not deployed; until it is, the game stays locked.
+- Saves are kept per account: the storage key carries the pseudonymous `playerId`, so a second account never sees the first one's save. The pre-account save is copied (original stays untouched as backup) to the first account that signs in. The save envelope and `schemaVersion` are unchanged.
+- The account Worker endpoint `GET /api/account/game-session` is live (Website PR #48); without a reachable launcher session the game stays locked.

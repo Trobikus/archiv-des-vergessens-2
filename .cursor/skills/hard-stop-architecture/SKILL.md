@@ -32,7 +32,7 @@ Instead:
 - Changing `schemaVersion`, PBKDF2 params, or save codec without an explicit migration task
 - Adding zod (protocol uses mini-validators)
 - Putting game persistence into Tauri/Rust
-- Re-inventing live services (chat/friends/guild/leaderboard/auth/cloud) — the game is offline-only (ADR 0003)
+- Re-inventing live services (chat/friends/guild/leaderboard/own auth/cloud) — the game is offline-only (ADR 0003); the launcher-provided Grimoire account is identity only (ADR 0005)
 - "Temporary" duplication of authority (client inventing server truth)
 - Creating side branches to "isolate" the work (main-only)
 

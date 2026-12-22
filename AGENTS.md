@@ -76,7 +76,7 @@ Also: `npm run lint`, tests inside `gate`, Playwright/clippy when available.
 - Package leaves: protocol/core/sim/content do not import other `@adv/*`
 - `@adv/protocol` mini-validators — **no zod**
 - One persistence strategy: client IndexedDB saves, fully offline; **no** Tauri rusqlite game DB
-- **No game server, no accounts, no cloud sync, no live social** (removed — ADR 0003); Clan = client-local NPC gameplay
+- **No game server, no own accounts/passwords, no cloud sync, no live social** (removed — ADR 0003). The only identity is the pseudonymous Grimoire account handed over by the launcher (ADR 0005); Clan = client-local NPC gameplay
 - Balancing numbers are frozen by the golden snapshot (v1 numbers plus the approved changes in `docs/adr/0004-balancing-v2.md`); change them only with explicit approval
 
 ## Hooks (Cursor)
