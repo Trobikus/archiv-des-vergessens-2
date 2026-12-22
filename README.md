@@ -54,7 +54,7 @@ Der Client organisiert den Hub in sieben Bereichen: **Archiv** · **Held** · **
 
 Quer dazu: Offline-Produktion, Autosave, Floating Damage, erklärende Hover-Tooltips und cinematic Hub-Chrome (Top-Bar, Rails, Footer) pixel-matched zu Design-Mocks. Sprachumschaltung DE/EN live in den Optionen.
 
-Multiplayer-Systeme (Chat, Freunde, Gilde, Bestenliste, Accounts, Cloud-Sync) wurden nach dem Rewrite-Meilenstein **entfernt** — das Spiel ist rein offline ([ADR 0003](docs/adr/0003-serverless-singleplayer.md)).
+Multiplayer-Systeme (Chat, Freunde, Gilde, Bestenliste, Accounts, Cloud-Sync) wurden nach dem Rewrite-Meilenstein **entfernt** — das Spiel ist rein offline ([ADR 0003](docs/adr/0003-serverless-singleplayer.md)). Einzige Ausnahme: Der Start erfordert ein Grimoire-Konto, das der Launcher übergibt (nur Identität, Spielstände bleiben lokal pro Konto, [ADR 0005](docs/adr/0005-account-via-launcher.md)).
 
 ### Steuerung
 
@@ -248,7 +248,7 @@ Checklisten: [Parity](docs/parity-checklist.md) · [Playtest](docs/playtest-chec
 | **Repo** | Muss **öffentlich** sein (Launcher ruft Releases ohne Token ab) |
 
 > **Isolations-Hinweis:** v2 läuft rein lokal und vollständig von v1 isoliert (AppData, Binary-Namen, Tauri-IDs).  
-> Accounts, Cloud und v1-Spielstand-Übernahme sind bewusst **entfallen** — es gibt keine Spieler vor dem Pivot ([ADR 0003](docs/adr/0003-serverless-singleplayer.md)).
+> Eigene Accounts, Cloud und v1-Spielstand-Übernahme sind bewusst **entfallen** (das Grimoire-Konto kommt vom Launcher, siehe ADR 0005) — es gibt keine Spieler vor dem Pivot ([ADR 0003](docs/adr/0003-serverless-singleplayer.md)).
 
 ---
 

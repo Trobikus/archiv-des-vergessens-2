@@ -2,7 +2,7 @@
 
 DoD-Nachweis pro Phase (manuell + automatisiert). Abhaken erst bei grünem `npm run gate` und Git-Tag `v2-phaseN`.
 
-Das Spiel ist vollständig offline (Singleplayer, ein Held, kein Account, kein Cloud-Sync, kein Live-Social), siehe [ADR 0003](adr/0003-serverless-singleplayer.md). Server-, Login- und Cloud-Punkte früherer Phasen sind daher entfernt.
+Das Spiel ist vollständig offline (Singleplayer, ein Held, kein eigenes Login, kein Cloud-Sync, kein Live-Social; nur die Konto-Prüfung über den Launcher, siehe [ADR 0003](adr/0003-serverless-singleplayer.md) und [ADR 0005](adr/0005-account-via-launcher.md). Server-, Login- und Cloud-Punkte früherer Phasen sind daher entfernt.
 
 ## Phase 0 – Fundament ✅ (`v2-phase0`)
 
