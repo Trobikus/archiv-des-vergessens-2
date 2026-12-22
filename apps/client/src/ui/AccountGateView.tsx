@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import type { ComponentChildren } from "preact";
 
+import { setSaveOwner } from "../services/save-owner";
 import {
   createAccountGate,
   gateDisabled,
@@ -53,6 +54,7 @@ export function AccountGateView({
       unsubscribe = next.subscribe(() => {
         setTick((n) => n + 1);
         if (next.canPlay()) {
+          setSaveOwner(next.playerId());
           setEverAllowed(true);
         }
       });
@@ -61,6 +63,7 @@ export function AccountGateView({
       if (!isCancelled()) {
         setTick((n) => n + 1);
         if (next.canPlay()) {
+          setSaveOwner(next.playerId());
           setEverAllowed(true);
         }
       }

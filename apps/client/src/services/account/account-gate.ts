@@ -60,6 +60,8 @@ export type AccountGate = {
   readonly guard: AccountGuard | null;
   readonly state: () => GuardState;
   readonly canPlay: () => boolean;
+  /** Account that owns the saves; null for the open gate (dev, e2e). */
+  readonly playerId: () => string | null;
   readonly subscribe: (listener: () => void) => () => void;
   readonly recheck: () => void;
   readonly start: () => Promise<void>;
@@ -78,6 +80,7 @@ export function openGate(): AccountGate {
     guard: null,
     state: () => state,
     canPlay: () => true,
+    playerId: () => null,
     subscribe: () => () => {},
     recheck: () => {},
     start: () => Promise.resolve(),
@@ -98,7 +101,9 @@ export function createAccountGate(launch: LaunchContext): AccountGate {
   return {
     guard,
     state: () => guard.state,
-    canPlay: () => guard.canPlay,
+    // Without a known player id the saves could not be told apart: stay locked.
+    canPlay: () => guard.canPlay && guard.playerId !== null,
+    playerId: () => guard.playerId,
     subscribe: (listener) => {
       listeners.add(listener);
       return () => {
